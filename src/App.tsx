@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { MotionConfig } from 'motion/react'
-import { ArrowRight, Map } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Map, Sparkles } from 'lucide-react'
 import { Header } from './components/layout/Header'
 import { LandingPage } from './pages/LandingPage'
 import { RoadmapTimeline } from './components/roadmap/RoadmapTimeline'
 import { GuidedExerciseRunner } from './components/exercises/GuidedExerciseRunner'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
+import { CalmCard } from './components/shared/CalmCard'
 import { CalmButton } from './components/shared/CalmButton'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
 import type { AnxietyScore } from './types/anxiety'
@@ -27,16 +28,23 @@ export function App() {
     resetSession,
   } = useCalmProtocol()
 
-  // Vista separada: muestra primero solo el recorrido adaptado antes de entrar al ejercicio
   const [showRoadmapScreen, setShowRoadmapScreen] = useState(false)
+  const [zeroScorePromptDismissed, setZeroScorePromptDismissed] = useState(false)
 
   const handleStartFromLanding = (score: AnxietyScore) => {
+    setZeroScorePromptDismissed(false)
     startWithScore(score)
+    setShowRoadmapScreen(score !== 0)
+  }
+
+  const handleExploreOptionalSteps = () => {
+    setZeroScorePromptDismissed(true)
     setShowRoadmapScreen(true)
   }
 
   const handleResetAll = () => {
     setShowRoadmapScreen(false)
+    setZeroScorePromptDismissed(false)
     resetSession()
   }
 
@@ -51,6 +59,13 @@ export function App() {
       : null
 
   const hasMoreSteps = session.currentStepIndex + 1 < session.steps.length
+
+  const isZeroInitialZeroCurrent =
+    session.phase !== 'assessment' &&
+    session.phase !== 'completed' &&
+    session.initialScore === 0 &&
+    session.currentScore === 0 &&
+    !zeroScorePromptDismissed
 
   return (
     <MotionConfig reducedMotion="user">
@@ -69,8 +84,50 @@ export function App() {
             <LandingPage onStartJourney={(res) => handleStartFromLanding(res.score)} />
           ) : (
             <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-5 px-4 py-7 sm:px-6 sm:py-10">
-              {/* Pantalla dedicada de recorrido adaptado (antes de entrar al ejercicio) */}
-              {activeProtocol &&
+              {/* Validación cuando la valoración es 0/10 */}
+              {isZeroInitialZeroCurrent && (
+                <CalmCard className="space-y-5">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E6EFEA] text-[#5D8276]"
+                      aria-hidden="true"
+                    >
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium uppercase tracking-wider text-[#5D8276]">
+                        Valoración 0 de 10 · Sin ansiedad activa
+                      </p>
+                      <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#23333D]">
+                        No necesitas hacer un recorrido de ejercicios en este momento
+                      </h2>
+                      <p className="text-sm text-[#5A6D78] leading-relaxed">
+                        Marcaste <strong>0/10</strong>, lo que indica calma o ausencia de malestar ansioso ahora mismo. Puedes cerrar esta sesión tranquilamente o, si lo deseas, revisar herramientas opcionales.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <CalmButton onClick={finishEarly}>
+                      <span>Cerrar sesión con tranquilidad</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </CalmButton>
+
+                    <CalmButton variant="secondary" onClick={handleExploreOptionalSteps}>
+                      <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      <span>Explorar pasos opcionales</span>
+                    </CalmButton>
+
+                    <CalmButton variant="ghost" onClick={handleResetAll}>
+                      <span>Cambiar valoración</span>
+                    </CalmButton>
+                  </div>
+                </CalmCard>
+              )}
+
+              {/* Pantalla dedicada de recorrido adaptado */}
+              {!isZeroInitialZeroCurrent &&
+                activeProtocol &&
                 session.phase !== 'completed' &&
                 showRoadmapScreen && (
                   <div className="space-y-5">
@@ -101,7 +158,8 @@ export function App() {
                 )}
 
               {/* Pantalla dedicada al ejercicio guiado activo */}
-              {session.phase === 'active-step' &&
+              {!isZeroInitialZeroCurrent &&
+                session.phase === 'active-step' &&
                 currentStep &&
                 !showRoadmapScreen && (
                   <div className="space-y-3">
@@ -130,7 +188,8 @@ export function App() {
                 )}
 
               {/* Pantalla dedicada de reevaluación tras el ejercicio */}
-              {session.phase === 'post-step-reassessment' &&
+              {!isZeroInitialZeroCurrent &&
+                session.phase === 'post-step-reassessment' &&
                 !showRoadmapScreen &&
                 session.initialScore !== null &&
                 session.currentScore !== null && (
