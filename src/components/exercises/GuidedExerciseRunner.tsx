@@ -13,12 +13,9 @@ import { getExerciseDefinition } from '../../data/exercises'
 import type { ExerciseKey } from '../../types/anxiety'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
-import { GroundingScene } from '../animations/GroundingScene'
 import { CognitiveUnhookingScene } from '../animations/CognitiveUnhookingScene'
 import { RestructuringCardsStage } from '../animations/RestructuringCardsStage'
-import { MuscleRelaxationScene } from '../animations/MuscleRelaxationScene'
-import { BreathingGuideScene } from '../animations/BreathingGuideScene'
-import { SelfCompassionScene } from '../animations/SelfCompassionScene'
+import { WomanPracticeIllustration } from '../animations/WomanPracticeIllustration'
 
 interface GuidedExerciseRunnerProps {
   exerciseKey: ExerciseKey
@@ -68,18 +65,6 @@ export function GuidedExerciseRunner({
   }
 
   const renderAnimationScene = () => {
-    if (exercise.key === 'grounding-sensory') {
-      const groundingTarget =
-        activeStep.cueTarget === 'posture' ||
-        activeStep.cueTarget === 'sight' ||
-        activeStep.cueTarget === 'sound' ||
-        activeStep.cueTarget === 'touch' ||
-        activeStep.cueTarget === 'presence'
-          ? activeStep.cueTarget
-          : 'presence'
-      return <GroundingScene cueTarget={groundingTarget} isPaused={isPaused} />
-    }
-
     if (exercise.key === 'cognitive-unhooking') {
       return (
         <CognitiveUnhookingScene
@@ -100,7 +85,8 @@ export function GuidedExerciseRunner({
 
     if (exercise.key === 'progressive-muscle-relaxation') {
       return (
-        <MuscleRelaxationScene
+        <WomanPracticeIllustration
+          mode="muscle-relaxation"
           cueTarget={activeStep.cueTarget}
           isPaused={isPaused}
         />
@@ -109,7 +95,8 @@ export function GuidedExerciseRunner({
 
     if (exercise.key === 'regulated-breathing') {
       return (
-        <BreathingGuideScene
+        <WomanPracticeIllustration
+          mode="breathing"
           cueTarget={activeStep.cueTarget}
           isPaused={isPaused}
         />
@@ -118,7 +105,8 @@ export function GuidedExerciseRunner({
 
     if (exercise.key === 'self-compassion') {
       return (
-        <SelfCompassionScene
+        <WomanPracticeIllustration
+          mode="self-compassion"
           cueTarget={activeStep.cueTarget}
           isPaused={isPaused}
         />
@@ -126,9 +114,11 @@ export function GuidedExerciseRunner({
     }
 
     return (
-      <div className="rounded-2xl bg-[#FAF8F5] border border-[#E5DFD3] p-4 text-xs sm:text-sm text-[#5A6D78]">
-        Indicador visual del paso: <strong>{activeStep.visualCue}</strong>
-      </div>
+      <WomanPracticeIllustration
+        mode="grounding"
+        cueTarget={activeStep.cueTarget}
+        isPaused={isPaused}
+      />
     )
   }
 
