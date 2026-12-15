@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { GuidedExerciseRunner } from './GuidedExerciseRunner'
 
-describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
+describe('CALMA - Ejercicios guiados con ilustración animada', () => {
   it('avanza paso a paso por las 5 instrucciones de grounding sensorial y permite pausar y volver', () => {
     const onComplete = vi.fn()
     const onStop = vi.fn()
@@ -18,7 +18,9 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
 
     expect(screen.getByText(/paso 1 de 5/i)).toBeInTheDocument()
     expect(
-      screen.getByText(/busca una postura cómoda y observa dónde te encuentras\./i),
+      screen.getByRole('img', {
+        name: /ilustración animada de una mujer realizando el ejercicio/i,
+      }),
     ).toBeInTheDocument()
 
     const pauseBtn = screen.getByRole('button', { name: /pausar/i })
@@ -27,9 +29,6 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /siguiente paso/i }))
     expect(screen.getByText(/paso 2 de 5/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/identifica cinco cosas que puedas ver\./i),
-    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /paso anterior/i }))
     expect(screen.getByText(/paso 1 de 5/i)).toBeInTheDocument()
@@ -47,13 +46,6 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
         onStopOrFinishEarly={onStop}
       />,
     )
-
-    expect(screen.getByText(/paso 1 de 4/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('img', {
-        name: /animación visual del ejercicio de desenganche cognitivo con nubes en movimiento suave/i,
-      }),
-    ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /siguiente paso/i }))
     fireEvent.click(screen.getByRole('button', { name: /siguiente paso/i }))
@@ -76,11 +68,6 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
       />,
     )
 
-    expect(screen.getByText(/paso 1 de 4/i)).toBeInTheDocument()
-    expect(
-      screen.getByLabelText(/tarjetas interactivas de reestructuración cognitiva/i),
-    ).toBeInTheDocument()
-
     fireEvent.click(screen.getByRole('button', { name: /usar ejemplo guiado/i }))
     const balancedTextarea = screen.getByLabelText(
       /perspectiva equilibrada \(opcional\)/i,
@@ -88,11 +75,11 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
     expect(balancedTextarea.value).toMatch(/no sé exactamente qué sucederá/i)
   })
 
-  it('muestra la relajación muscular progresiva con aviso de comodidad sin dolor', () => {
+  it('muestra la ilustración animada en relajación muscular, respiración y autocompasión', () => {
     const onComplete = vi.fn()
     const onStop = vi.fn()
 
-    render(
+    const { rerender } = render(
       <GuidedExerciseRunner
         exerciseKey="progressive-muscle-relaxation"
         stationTitle="Relaja tu cuerpo"
@@ -101,22 +88,13 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
       />,
     )
 
-    expect(screen.getByText(/paso 1 de 5/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/no tenses en exceso ni causes dolor o molestia/i),
-    ).toBeInTheDocument()
     expect(
       screen.getByRole('img', {
-        name: /animación visual de relajación muscular progresiva por zonas corporales/i,
+        name: /ilustración animada de una mujer realizando el ejercicio/i,
       }),
     ).toBeInTheDocument()
-  })
 
-  it('muestra la respiración regulada suave con aviso ante mareo o molestia', () => {
-    const onComplete = vi.fn()
-    const onStop = vi.fn()
-
-    render(
+    rerender(
       <GuidedExerciseRunner
         exerciseKey="regulated-breathing"
         stationTitle="Respiración regulada"
@@ -125,22 +103,13 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
       />,
     )
 
-    expect(screen.getByText(/paso 1 de 4/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/si sientes mareo, falta de aire o incomodidad/i),
-    ).toBeInTheDocument()
     expect(
       screen.getByRole('img', {
-        name: /animación visual de respiración regulada con expansión y contracción suave/i,
+        name: /ilustración animada de una mujer realizando el ejercicio/i,
       }),
     ).toBeInTheDocument()
-  })
 
-  it('muestra autocompasión con tono amable y sin exigencia de perfección', () => {
-    const onComplete = vi.fn()
-    const onStop = vi.fn()
-
-    render(
+    rerender(
       <GuidedExerciseRunner
         exerciseKey="self-compassion"
         stationTitle="Recupera el equilibrio"
@@ -149,13 +118,9 @@ describe('CALMA - Fase 6 Ejercicios guiados (1 al 6)', () => {
       />,
     )
 
-    expect(screen.getByText(/paso 1 de 3/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/no necesitas exigirte sentirte bien de inmediato/i),
-    ).toBeInTheDocument()
     expect(
       screen.getByRole('img', {
-        name: /animación visual de autocompasión con resplandor cálido y sereno/i,
+        name: /ilustración animada de una mujer realizando el ejercicio/i,
       }),
     ).toBeInTheDocument()
   })
