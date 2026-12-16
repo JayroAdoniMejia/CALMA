@@ -1,30 +1,41 @@
-import { Sparkles } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { LifeBuoy } from 'lucide-react'
+import { CalmButton } from '../shared/CalmButton'
+import { SupportResourcesCard } from '../shared/SupportResourcesCard'
 
 export function Header() {
+  const [helpOpen, setHelpOpen] = useState(false)
+  const helpBtnRef = useRef<HTMLButtonElement | null>(null)
+
   return (
-    <header className="w-full border-b border-[#EAE4D9] bg-[#FAF8F5]/85 backdrop-blur-xs">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E6EFEA] text-[#5D8276]"
-            aria-hidden="true"
-          >
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="font-display block text-lg font-semibold tracking-tight text-[#23333D] leading-none">
+    <>
+      <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-[720px] items-center justify-between px-4 py-3">
+          <div className="flex flex-col leading-tight">
+            <span className="font-display text-[1.5rem] font-semibold tracking-[0.14em] text-[var(--ink)]">
               CALMA
             </span>
-            <span className="mt-1 block text-xs text-[#5A6D78]">
+            <span className="text-[0.72rem] text-[var(--mut)]">
               Un momento para ti
             </span>
           </div>
-        </div>
 
-        <span className="rounded-full bg-[#F2ECE2] px-3 py-1 text-xs font-medium text-[#5A6D78]">
-          Espacio guiado
-        </span>
-      </div>
-    </header>
+          <CalmButton
+             ref={helpBtnRef}
+            variant="ghost"
+            onClick={() => setHelpOpen(true)}
+          >
+            <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+            <span>Ayuda</span>
+          </CalmButton>
+        </div>
+      </header>
+
+      <SupportResourcesCard
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        returnFocusTo={helpBtnRef}
+      />
+    </>
   )
 }
