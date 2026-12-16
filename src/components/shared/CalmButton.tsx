@@ -1,50 +1,51 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { motion } from 'motion/react'
 import { cn } from '../../lib/utils'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+export type CalmButtonVariant = 'primary' | 'ghost' | 'link'
 
 interface CalmButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: CalmButtonVariant
   children: ReactNode
-  variant?: ButtonVariant
-  fullWidth?: boolean
-}
-
-const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    'bg-[#5D8276] text-white hover:bg-[#4F7166] active:bg-[#446258] shadow-xs',
-  secondary:
-    'bg-[#E6EFEA] text-[#284038] hover:bg-[#D9E6DF] border border-[#C6D8CE]',
-  ghost:
-    'bg-transparent text-[#5A6D78] hover:bg-[#F2ECE2] hover:text-[#23333D]',
 }
 
 export function CalmButton({
-  children,
   variant = 'primary',
-  fullWidth = false,
   className,
   type = 'button',
+  disabled,
+  children,
   ...props
 }: CalmButtonProps) {
+  if (variant === 'link') {
+    return (
+      <button
+        type={type}
+        disabled={disabled}
+        className={cn(
+          'inline-flex items-center justify-center gap-1.5 bg-transparent border-0 p-0 text-[0.92rem] font-normal text-[var(--mut)] underline underline-offset-4 transition-opacity cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </button>
+    )
+  }
+
   return (
-    <motion.button
+    <button
       type={type}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
-      transition={{ duration: 0.2 }}
+      disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5',
-        'font-display text-sm sm:text-base font-medium tracking-wide',
-        'transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#647D8C]',
-        variantClasses[variant],
-        fullWidth && 'w-full',
+        'inline-flex items-center justify-center gap-2 rounded-full px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold leading-none transition-[transform,opacity,background-color,border-color] duration-200 cursor-pointer hover:-translate-y-px disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0',
+        variant === 'primary'
+          ? 'bg-[var(--acc)] text-[var(--accI)] border border-transparent'
+          : 'bg-transparent text-[var(--ink)] border-[1.5px] border-[var(--line)]',
         className,
       )}
-      {...(props as Record<string, unknown>)}
+      {...props}
     >
       {children}
-    </motion.button>
+    </button>
   )
 }

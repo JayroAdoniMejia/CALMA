@@ -1,25 +1,142 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  }
+:root {
+  --bg: #faf7f2;
+  --bg2: #eaf0f5;
+  --ink: #2f3e4e;
+  --mut: #5f7183;
+  --line: #d6dde5;
+  --blue: #b9d0e6;
+  --lav: #d3c8e8;
+  --sage: #a9c3aa;
+  --beige: #e9e0d1;
+  --warm: #f2d3b3;
+  --acc: #4f6f8f;
+  --accI: #ffffff;
+  --cl: #ffffff;
 
-  html,
-  body {
-    font-family: var(--font-sans);
-    background-color: #FAF8F5;
-    color: #23333D;
-    overflow-x: clip;
-  }
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-sans: 'Nunito Variable', 'Nunito', system-ui, -apple-system, sans-serif;
 
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-display {
-    font-family: var(--font-display);
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a2330;
+    --bg2: #243241;
+    --ink: #e8edf2;
+    --mut: #a3b2c1;
+    --line: #3a4a5b;
+    --blue: #3d5870;
+    --lav: #5b4f7a;
+    --sage: #5d7a63;
+    --beige: #4a4337;
+    --warm: #7a5f3e;
+    --acc: #9cc0e3;
+    --accI: #14202c;
+    --cl: #2c3a4a;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #1a2330;
+  --bg2: #243241;
+  --ink: #e8edf2;
+  --mut: #a3b2c1;
+  --line: #3a4a5b;
+  --blue: #3d5870;
+  --lav: #5b4f7a;
+  --sage: #5d7a63;
+  --beige: #4a4337;
+  --warm: #7a5f3e;
+  --acc: #9cc0e3;
+  --accI: #14202c;
+  --cl: #2c3a4a;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-blue: var(--blue);
+  --color-lav: var(--lav);
+  --color-sage: var(--sage);
+  --color-beige: var(--beige);
+  --color-warm: var(--warm);
+  --color-acc: var(--acc);
+  --color-acc-i: var(--accI);
+  --color-cl: var(--cl);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 36rem at 8% -8%, color-mix(in srgb, var(--blue) 55%, transparent), transparent 62%),
+    radial-gradient(48rem 36rem at 100% 12%, color-mix(in srgb, var(--lav) 55%, transparent), transparent 58%);
+  background-attachment: fixed;
+  overflow-x: clip;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background-color: var(--bg);
+  z-index: 40;
+  pointer-events: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+
+@keyframes calm-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.5;
+  }
+}
+
+@keyframes calm-drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(26px);
   }
 }
 

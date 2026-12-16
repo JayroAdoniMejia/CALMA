@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { motion } from 'motion/react'
 import { cn } from '../../lib/utils'
 
 interface CalmCardProps {
@@ -9,18 +8,13 @@ interface CalmCardProps {
 
 export function CalmCard({ children, className }: CalmCardProps) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
+    <section
       className={cn(
-        'w-full rounded-3xl bg-white/85 backdrop-blur-xs',
-        'border border-[#E3DDD2] shadow-[0_10px_30px_-15px_rgba(35,51,61,0.12)]',
-        'p-5 sm:p-8',
+        'my-4 rounded-[28px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--cl)_80%,transparent)] p-[1.4rem] shadow-[0_14px_40px_-24px_#2f3e4e66]',
         className,
       )}
     >
       {children}
-    </motion.section>
+    </section>
   )
 }
