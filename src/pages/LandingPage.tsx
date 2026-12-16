@@ -1,60 +1,56 @@
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
-import { CalmButton } from '../components/shared/CalmButton'
-import { CalmCard } from '../components/shared/CalmCard'
-import { SerenityIllustration } from '../components/animations/SerenityIllustration'
 import { AnxietyScale } from '../components/assessment/AnxietyScale'
-import { getAnxietyBand } from '../data/protocols'
-import type { AnxietyScore, InitialAssessmentResult } from '../types/anxiety'
+import { SerenityIllustration } from '../components/animations/SerenityIllustration'
+import { CalmCard } from '../components/shared/CalmCard'
+import { CalmButton } from '../components/shared/CalmButton'
+import type { AnxietyScore } from '../types/anxiety'
 
 interface LandingPageProps {
-  initialScore?: AnxietyScore
-  onStartJourney?: (assessment: InitialAssessmentResult) => void
+  onStartJourney: (payload: { score: AnxietyScore }) => void
 }
 
-export function LandingPage({
-  initialScore = 5,
-  onStartJourney,
-}: LandingPageProps) {
-  const [selectedScore, setSelectedScore] = useState<AnxietyScore>(initialScore)
-
-  const handleStart = () => {
-    const band = getAnxietyBand(selectedScore)
-    onStartJourney?.({
-      score: selectedScore,
-      band,
-      protocolId: band.protocolId,
-      recordedAt: new Date().toISOString(),
-    })
-  }
+export function LandingPage({ onStartJourney }: LandingPageProps) {
+  const [score, setScore] = useState<AnxietyScore>(5)
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-7 sm:px-6 sm:py-10">
-      <CalmCard className="space-y-6 text-center">
-        <SerenityIllustration />
+    <div className="space-y-4 py-2">
+      <SerenityIllustration />
 
-        <div className="space-y-2">
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#23333D]">
-            No tienes que resolverlo todo ahora
-          </h1>
-          <p className="mx-auto max-w-lg text-sm sm:text-base leading-relaxed text-[#5A6D78]">
-            Tómate un momento. Vamos a encontrar juntos un camino hacia la calma
-          </p>
-        </div>
+      <div className="text-center space-y-2 px-2">
+        <h1 className="font-display text-[1.85rem] sm:text-[2.15rem] font-semibold leading-[1.2] text-[var(--ink)]">
+          No tienes que resolverlo todo ahora.
+        </h1>
+        <p className="text-[1rem] leading-[1.6] text-[var(--mut)] max-w-xl mx-auto">
+          Tómate un momento. Vamos a encontrar juntos un camino hacia la calma.
+        </p>
+      </div>
 
-        <AnxietyScale value={selectedScore} onChange={setSelectedScore} />
+      <CalmCard className="space-y-5">
+        <h2 className="font-display text-[1.15rem] font-semibold text-center text-[var(--ink)]">
+          ¿Qué nivel de ansiedad estás sintiendo ahora?
+        </h2>
 
-        <div className="pt-1">
-          <CalmButton
-            fullWidth
-            onClick={handleStart}
-            aria-label="Comenzar mi recorrido"
-          >
-            <span>Comenzar mi recorrido</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <AnxietyScale
+          idPrefix="home-anxiety"
+          value={score}
+          onChange={setScore}
+          questionText="¿Qué nivel de ansiedad estás sintiendo ahora?"
+        />
+
+        <p className="text-center text-[0.85rem] leading-[1.5] text-[var(--mut)]">
+          Es tu valoración personal de 0 a 10. Los rangos son orientativos, no puntos de corte clínicos.
+        </p>
+
+        <div className="flex justify-center pt-1">
+          <CalmButton variant="primary" onClick={() => onStartJourney({ score })}>
+            Comenzar mi recorrido
           </CalmButton>
         </div>
       </CalmCard>
+
+      <p className="text-center text-[0.85rem] leading-[1.55] text-[var(--mut)] px-2">
+        CALMA es una herramienta de autoayuda y no sustituye la atención médica ni psicológica. El botón «Ayuda» está siempre arriba.
+      </p>
     </div>
   )
 }
