@@ -1,160 +1,186 @@
-import { motion } from 'motion/react'
-import type { ExerciseStepInstruction } from '../../data/exercises'
+import type { CSSProperties } from 'react'
+import { useReducedMotion } from 'motion/react'
 
 interface GroundingSceneProps {
-  cueTarget: ExerciseStepInstruction['cueTarget']
+  stepNumber: number
   isPaused: boolean
 }
 
-export function GroundingScene({ cueTarget, isPaused }: GroundingSceneProps) {
-  const sightActive = cueTarget === 'sight' || cueTarget === 'presence'
-  const soundActive = cueTarget === 'sound' || cueTarget === 'presence'
-  const touchActive = cueTarget === 'touch' || cueTarget === 'presence'
-  const postureActive = cueTarget === 'posture' || cueTarget === 'presence'
+const RINGS: Array<{ cx: number; cy: number; r: number }> = [
+  { cx: 52, cy: 65, r: 46 },
+  { cx: 135, cy: 100, r: 38 },
+  { cx: 200, cy: 78, r: 36 },
+  { cx: 253, cy: 138, r: 24 },
+  { cx: 290, cy: 143, r: 24 },
+]
+
+export function GroundingScene({ stepNumber, isPaused }: GroundingSceneProps) {
+  const prefersReducedMotion = useReducedMotion()
+  const stageIndex = Math.max(0, Math.min(4, stepNumber - 1))
+  const playState = isPaused || prefersReducedMotion ? 'paused' : 'running'
+
+  const baseStyle: CSSProperties = {
+    animationPlayState: playState,
+  }
 
   return (
     <div
-      className="w-full rounded-2xl bg-[#FAF8F5] border border-[#E5DFD3] p-4"
-      role="img"
-      aria-label="Animación visual del ejercicio de grounding sensorial"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, transparent) 100%)',
+      }}
+      className="rounded-[20px] p-[0.6rem]"
     >
       <svg
-        viewBox="0 0 360 180"
-        className="w-full h-auto max-h-48 mx-auto overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 320 190"
+        role="img"
+        aria-label="Habitación tranquila con objetos que se destacan uno a uno"
+        className="mx-auto block h-auto w-full max-w-[340px]"
       >
-        {/* Fondo sereno */}
-        <rect x="6" y="6" width="348" height="168" rx="22" fill="#FFFFFF" stroke="#ECE6DC" />
-
-        {/* Suelo / base de apoyo (tacto y postura) */}
-        <motion.rect
-          x="24"
-          y="138"
-          width="312"
-          height="14"
-          rx="7"
-          animate={{
-            fill: touchActive || postureActive ? '#87A89A' : '#E6EFEA',
-            opacity: touchActive || postureActive ? 0.55 : 0.35,
-          }}
-          transition={{ duration: 0.9, ease: 'easeInOut' }}
-        />
-
-        {/* Elemento visual 1: ventana / luz suave (ver) */}
-        <motion.g
-          animate={{
-            opacity: sightActive ? 1 : 0.32,
-            scale: sightActive ? 1.03 : 0.98,
-          }}
-          transition={{ duration: 0.9, ease: 'easeInOut' }}
-          style={{ transformOrigin: '78px 68px' }}
-        >
-          <rect
-            x="48"
-            y="38"
-            width="60"
-            height="60"
-            rx="14"
-            fill="#DCEAF2"
-            stroke="#647D8C"
-            strokeWidth={sightActive ? 2.2 : 1.2}
-          />
-          <line x1="78" y1="38" x2="78" y2="98" stroke="#647D8C" strokeWidth="1.2" opacity="0.6" />
-          <line x1="48" y1="68" x2="108" y2="68" stroke="#647D8C" strokeWidth="1.2" opacity="0.6" />
-        </motion.g>
-
-        {/* Elemento visual 2: planta / detalle natural (ver) */}
-        <motion.g
-          animate={{
-            opacity: sightActive ? 1 : 0.35,
-            scale: sightActive ? 1.04 : 0.98,
-          }}
-          transition={{ duration: 1, ease: 'easeInOut' }}
-          style={{ transformOrigin: '180px 112px' }}
-        >
-          <path
-            d="M180 138V92"
-            stroke="#5D8276"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <ellipse
-            cx="166"
-            cy="102"
-            rx="14"
-            ry="8"
-            transform="rotate(-22 166 102)"
-            fill="#87A89A"
-            fillOpacity={sightActive ? 0.85 : 0.45}
-          />
-          <ellipse
-            cx="194"
-            cy="96"
-            rx="14"
-            ry="8"
-            transform="rotate(22 194 96)"
-            fill="#87A89A"
-            fillOpacity={sightActive ? 0.85 : 0.45}
-          />
-        </motion.g>
-
-        {/* Elemento visual 3: ondas sonoras suaves (escuchar) */}
-        <motion.g
-          animate={{
-            opacity: soundActive ? 1 : 0.28,
-          }}
-          transition={{ duration: 0.9, ease: 'easeInOut' }}
-        >
-          <circle cx="282" cy="68" r="8" fill="#C7C3DF" />
-          <motion.path
-            d="M298 54C306 62 306 74 298 82"
-            stroke="#7F78A8"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            animate={
-              soundActive && !isPaused
-                ? { opacity: [0.35, 0.95, 0.35] }
-                : { opacity: 0.4 }
-            }
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.path
-            d="M308 46C320 58 320 78 308 90"
-            stroke="#7F78A8"
-            strokeWidth="2"
-            strokeLinecap="round"
-            animate={
-              soundActive && !isPaused
-                ? { opacity: [0.2, 0.75, 0.2] }
-                : { opacity: 0.3 }
-            }
-            transition={{ duration: 3.2, delay: 0.5, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </motion.g>
-
-        {/* Indicador de presencia central */}
-        <motion.circle
-          cx="180"
-          cy="52"
-          r={cueTarget === 'presence' ? 14 : 9}
-          fill="#ECEAF6"
-          stroke="#647D8C"
-          strokeWidth="1.5"
-          animate={
-            !isPaused
-              ? { scale: [1, 1.08, 1] }
-              : { scale: 1 }
+        <style>{`
+          .ground-ring {
+            fill: none;
+            stroke: var(--acc);
+            stroke-width: 3;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
           }
-          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ transformOrigin: '180px 52px' }}
-        />
-      </svg>
+          .ground-a1 .ground-ring {
+            animation: calm-ring-in 1.6s ease forwards;
+          }
+          .ground-wave path {
+            fill: none;
+            stroke: var(--acc);
+            stroke-width: 3;
+            stroke-linecap: round;
+            opacity: 0;
+          }
+          .ground-a2 .ground-wave path {
+            animation: calm-fade-in 1.6s forwards;
+          }
+          .ground-feet ellipse {
+            fill: var(--acc);
+            opacity: 0;
+          }
+          .ground-a3 .ground-feet ellipse {
+            animation: calm-fade-in 2s forwards;
+          }
+          .ground-glow {
+            fill: none;
+            stroke: var(--sage);
+            stroke-width: 5;
+            opacity: 0;
+          }
+          .ground-a4 .ground-glow {
+            animation: calm-fade-in 2.5s forwards;
+          }
+          @keyframes calm-ring-in {
+            0% { opacity: 0; transform: scale(0.85); }
+            30%, 100% { opacity: 0.95; transform: scale(1); }
+          }
+          @keyframes calm-fade-in {
+            to { opacity: 0.95; }
+          }
+        `}</style>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6D78]">
-        <span>Enfoque actual: {cueTarget}</span>
-        <span>{isPaused ? 'Animación en pausa' : 'Transición suave activa'}</span>
-      </div>
+        <g className={`ground-a${stageIndex}`}>
+          <rect y="150" width="320" height="40" fill="var(--beige)" />
+          <rect x="20" y="30" width="64" height="70" rx="6" fill="var(--blue)" />
+          <path d="M52 30v70M20 65h64" stroke="var(--bg)" strokeWidth="3" />
+          <rect x="118" y="120" width="34" height="30" rx="4" fill="var(--sage)" />
+          <path
+            d="M135 120c-18-20-16-38 0-48 16 10 18 28 0 48z"
+            fill="var(--sage)"
+          />
+          <path
+            d="M200 150V90M184 90h32l-8-26h-16z"
+            stroke="var(--acc)"
+            strokeWidth="4"
+            fill="var(--warm)"
+          />
+          <rect x="240" y="126" width="26" height="24" rx="5" fill="var(--lav)" />
+          <rect x="275" y="136" width="30" height="14" rx="2" fill="var(--blue)" />
+
+          {RINGS.map((ring, idx) => (
+            <circle
+              key={`${ring.cx}-${ring.cy}`}
+              className="ground-ring"
+              cx={ring.cx}
+              cy={ring.cy}
+              r={ring.r}
+              style={{
+                ...baseStyle,
+                animationDelay: `${idx * 1.4}s`,
+                ...(prefersReducedMotion && stageIndex >= 1 ? { opacity: 0.95 } : {}),
+              }}
+            />
+          ))}
+
+          <g className="ground-wave">
+            <path
+              d="M240 40q14 14 0 28"
+              style={{
+                ...baseStyle,
+                animationDelay: '0s',
+                ...(prefersReducedMotion && stageIndex >= 2 ? { opacity: 0.95 } : {}),
+              }}
+            />
+            <path
+              d="M252 32q22 22 0 44"
+              style={{
+                ...baseStyle,
+                animationDelay: '0.8s',
+                ...(prefersReducedMotion && stageIndex >= 2 ? { opacity: 0.95 } : {}),
+              }}
+            />
+            <path
+              d="M264 24q30 30 0 60"
+              style={{
+                ...baseStyle,
+                animationDelay: '1.6s',
+                ...(prefersReducedMotion && stageIndex >= 2 ? { opacity: 0.95 } : {}),
+              }}
+            />
+          </g>
+
+          <g className="ground-feet">
+            <ellipse
+              cx="150"
+              cy="172"
+              rx="14"
+              ry="6"
+              style={{
+                ...baseStyle,
+                ...(prefersReducedMotion && stageIndex >= 3 ? { opacity: 0.95 } : {}),
+              }}
+            />
+            <ellipse
+              cx="180"
+              cy="172"
+              rx="14"
+              ry="6"
+              style={{
+                ...baseStyle,
+                ...(prefersReducedMotion && stageIndex >= 3 ? { opacity: 0.95 } : {}),
+              }}
+            />
+          </g>
+
+          <rect
+            className="ground-glow"
+            x="3"
+            y="3"
+            width="314"
+            height="184"
+            rx="14"
+            style={{
+              ...baseStyle,
+              ...(prefersReducedMotion && stageIndex >= 4 ? { opacity: 0.95 } : {}),
+            }}
+          />
+        </g>
+      </svg>
     </div>
   )
 }

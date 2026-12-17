@@ -1,85 +1,116 @@
-import { motion } from 'motion/react'
+import type { CSSProperties } from 'react'
+import { useReducedMotion } from 'motion/react'
 
 interface CognitiveUnhookingSceneProps {
-  isPaused: boolean
   stepNumber: number
+  isPaused: boolean
+}
+
+interface CloudInstanceProps {
+  x: number
+  y: number
+  lines: string[]
+  durationSec: number
+  scale: number
+  paused: boolean
+  reducedMotion: boolean
+}
+
+function CloudInstance({
+  x,
+  y,
+  lines,
+  durationSec,
+  scale,
+  paused,
+  reducedMotion,
+}: CloudInstanceProps) {
+  const startY = lines.length > 2 ? 18 : 28
+  const driftStyle: CSSProperties = {
+    animation: reducedMotion
+      ? 'none'
+      : `calm-drift ${durationSec}s ease-in-out infinite alternate`,
+    animationPlayState: paused || reducedMotion ? 'paused' : 'running',
+  }
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g style={driftStyle}>
+        <g fill="var(--cl)">
+          <ellipse cx="40" cy="32" rx="40" ry="20" />
+          <ellipse cx="26" cy="20" rx="20" ry="16" />
+          <ellipse cx="56" cy="16" rx="22" ry="18" />
+        </g>
+        <text
+          x="40"
+          y={startY}
+          textAnchor="middle"
+          fontSize="9"
+          fill="var(--ink)"
+        >
+          {lines.map((line, idx) => (
+            <tspan key={line} x="40" dy={idx === 0 ? 0 : 10}>
+              {line}
+            </tspan>
+          ))}
+        </text>
+      </g>
+    </g>
+  )
 }
 
 export function CognitiveUnhookingScene({
-  isPaused,
   stepNumber,
+  isPaused,
 }: CognitiveUnhookingSceneProps) {
+  const prefersReducedMotion = useReducedMotion()
+  const mainCloudLines =
+    stepNumber >= 2
+      ? ['Estoy teniendo el', 'pensamiento de que', 'esto va a salir mal']
+      : ['Esto va a', 'salir mal']
+
   return (
     <div
-      className="w-full rounded-2xl bg-[#FAF8F5] border border-[#E5DFD3] p-4"
-      role="img"
-      aria-label="Animación visual del ejercicio de desenganche cognitivo con nubes en movimiento suave"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, transparent) 100%)',
+      }}
+      className="rounded-[20px] p-[0.6rem]"
     >
       <svg
-        viewBox="0 0 360 175"
-        className="w-full h-auto max-h-48 mx-auto overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 320 190"
+        role="img"
+        aria-label="Tres nubes suaves con pensamientos que se desplazan lentamente"
+        className="mx-auto block h-auto w-full max-w-[340px]"
       >
-        <rect x="6" y="6" width="348" height="163" rx="22" fill="#FFFFFF" stroke="#ECE6DC" />
-
-        {/* Línea de horizonte suave */}
-        <path
-          d="M24 136C96 124 168 144 242 132C284 125 316 130 336 134"
-          stroke="#DCEAF2"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+        <CloudInstance
+          x={20}
+          y={14}
+          lines={mainCloudLines}
+          durationSec={9}
+          scale={1.5}
+          paused={isPaused}
+          reducedMotion={Boolean(prefersReducedMotion)}
         />
-
-        {/* Nube 1: desplazamiento lento en lavanda suave */}
-        <motion.g
-          animate={
-            isPaused
-              ? { x: 0 }
-              : { x: [-14, 18, -14] }
-          }
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <path
-            d="M64 62C64 51 73 43 84 43C88 35 97 30 107 30C120 30 131 40 132 53C140 54 146 61 146 69C146 78 139 85 130 85H76C69 85 64 79 64 71V62Z"
-            fill="#ECEAF6"
-            stroke="#9D96C7"
-            strokeWidth="1.5"
-          />
-        </motion.g>
-
-        {/* Nube 2: desplazamiento pausado en azul grisáceo */}
-        <motion.g
-          animate={
-            isPaused
-              ? { x: 0 }
-              : { x: [14, -16, 14] }
-          }
-          transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <path
-            d="M196 94C196 85 203 78 212 78C216 71 223 67 232 67C244 67 253 76 254 88C261 89 266 95 266 102C266 110 260 116 252 116H208C201 116 196 110 196 103V94Z"
-            fill="#DCEAF2"
-            stroke="#647D8C"
-            strokeWidth="1.5"
-            opacity="0.92"
-          />
-        </motion.g>
-
-        {/* Punto de anclaje tranquilo inferior */}
-        <circle
-          cx="180"
-          cy="148"
-          r="5"
-          fill="#87A89A"
-          opacity="0.75"
+        <CloudInstance
+          x={172}
+          y={50}
+          lines={['No voy a', 'poder']}
+          durationSec={12}
+          scale={1.3}
+          paused={isPaused}
+          reducedMotion={Boolean(prefersReducedMotion)}
+        />
+        <CloudInstance
+          x={70}
+          y={110}
+          lines={['Y si pasa', 'algo…']}
+          durationSec={14}
+          scale={1.3}
+          paused={isPaused}
+          reducedMotion={Boolean(prefersReducedMotion)}
         />
       </svg>
-
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6D78]">
-        <span>Paso {stepNumber}: observar el pensamiento sin luchar contra él</span>
-        <span>{isPaused ? 'Movimiento en pausa' : 'Desplazamiento lento'}</span>
-      </div>
     </div>
   )
 }
