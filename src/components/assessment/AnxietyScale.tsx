@@ -73,21 +73,21 @@ export function AnxietyScale({
       <div
         aria-live="polite"
         style={circleStyle}
-        className="flex h-[8.6rem] w-[8.6rem] flex-col items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink)] select-none"
+        className="flex h-[8.6rem] w-[8.6rem] flex-col items-center justify-center rounded-full border border-line text-ink select-none"
       >
         <span className="font-display text-[4rem] font-semibold leading-none tabular-nums">
           {value}
         </span>
-        <span className="text-[0.82rem] font-normal text-[var(--mut)] mt-0.5">
+        <span className="text-[0.82rem] font-normal text-mut mt-0.5">
           /10
         </span>
       </div>
 
       <div className="space-y-1 px-2">
-        <p className="font-display text-[1.05rem] font-semibold text-[var(--ink)]">
+        <p className="font-display text-[1.05rem] font-semibold text-ink">
           {meta.title}
         </p>
-        <p className="min-h-[3.4em] text-[0.95rem] leading-[1.5] text-[var(--mut)] max-w-md mx-auto">
+        <p className="min-h-[3.4em] text-[0.95rem] leading-normal text-mut max-w-md mx-auto">
           {meta.description}
         </p>
       </div>
@@ -112,10 +112,10 @@ export function AnxietyScale({
             onChange(parsed)
           }}
           style={trackStyle}
-          className="h-[12px] w-full cursor-pointer appearance-none rounded-full border border-[var(--line)] [&::-webkit-slider-thumb]:h-[34px] [&::-webkit-slider-thumb]:w-[34px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-[var(--acc)] [&::-webkit-slider-thumb]:bg-[var(--cl)] [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-[34px] [&::-moz-range-thumb]:w-[34px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-[var(--acc)] [&::-moz-range-thumb]:bg-[var(--cl)]"
+          className="h-3 w-full cursor-pointer appearance-none rounded-full border border-line [&::-webkit-slider-thumb]:h-8.5 [&::-webkit-slider-thumb]:w-8.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-acc [&::-webkit-slider-thumb]:bg-cl [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-8.5 [&::-moz-range-thumb]:w-8.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-acc [&::-moz-range-thumb]:bg-cl"
         />
 
-        <div className="flex items-center justify-between text-[0.82rem] font-semibold text-[var(--mut)] px-0.5">
+        <div className="flex items-center justify-between text-[0.82rem] font-semibold text-mut px-0.5">
           <span>0</span>
           <span>5</span>
           <span>10</span>
