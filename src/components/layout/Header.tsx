@@ -9,19 +9,19 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-[720px] items-center justify-between px-4 py-3">
+      <header className="sticky top-[env(safe-area-inset-top)] z-30 border-b border-line bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-180 items-center justify-between px-4 py-3">
           <div className="flex flex-col leading-tight">
-            <span className="font-display text-[1.5rem] font-semibold tracking-[0.14em] text-[var(--ink)]">
+            <span className="font-display text-[1.5rem] font-semibold tracking-[0.14em] text-ink">
               CALMA
             </span>
-            <span className="text-[0.72rem] text-[var(--mut)]">
+            <span className="text-[0.72rem] text-mut">
               Un momento para ti
             </span>
           </div>
 
           <CalmButton
-             ref={helpBtnRef}
+            ref={helpBtnRef}
             variant="ghost"
             onClick={() => setHelpOpen(true)}
           >
