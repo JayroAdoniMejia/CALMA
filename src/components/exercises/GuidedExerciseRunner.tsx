@@ -1,21 +1,10 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Pause,
-  Play,
-  RotateCcw,
-  Square,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { getExerciseDefinition } from '../../data/exercises'
 import type { ExerciseKey } from '../../types/anxiety'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
-import { CognitiveUnhookingScene } from '../animations/CognitiveUnhookingScene'
-import { RestructuringCardsStage } from '../animations/RestructuringCardsStage'
-import { WomanPracticeIllustration } from '../animations/WomanPracticeIllustration'
 
 interface GuidedExerciseRunnerProps {
   exerciseKey: ExerciseKey
@@ -33,17 +22,55 @@ export function GuidedExerciseRunner({
   const exercise = getExerciseDefinition(exerciseKey)
   const [stepIndex, setStepIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
-  const [showReferences, setShowReferences] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+
+  const hasSpeechSynthesis =
+    typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  const stopNarration = () => {
+    if (hasSpeechSynthesis) {
+      window.speechSynthesis.cancel()
+    }
+    setIsSpeaking(false)
+  }
 
   useEffect(() => {
     setStepIndex(0)
     setIsPaused(false)
-    setShowReferences(false)
+    stopNarration()
+    return () => {
+      stopNarration()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exerciseKey, stationTitle])
+
+  useEffect(() => {
+    stopNarration()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepIndex])
 
   const totalSteps = exercise.steps.length
   const activeStep = exercise.steps[stepIndex] ?? exercise.steps[0]
   const isLastStep = stepIndex >= totalSteps - 1
+
+  const minutesMatch = exercise.estimatedDurationLabel.match(/\d+/)
+  const minutesNumber = minutesMatch ? minutesMatch[0] : '2'
+
+  const handleToggleNarration = () => {
+    if (!hasSpeechSynthesis) return
+    if (isSpeaking) {
+      stopNarration()
+      return
+    }
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(activeStep.instruction)
+    utterance.lang = 'es-ES'
+    utterance.rate = 0.85
+    utterance.onend = () => setIsSpeaking(false)
+    utterance.onerror = () => setIsSpeaking(false)
+    setIsSpeaking(true)
+    window.speechSynthesis.speak(utterance)
+  }
 
   const handleBack = () => {
     if (stepIndex > 0) {
@@ -55,156 +82,117 @@ export function GuidedExerciseRunner({
     if (!isLastStep) {
       setStepIndex((prev) => prev + 1)
     } else {
+      stopNarration()
       onCompleteExercise()
     }
   }
 
-  const handleRestartSteps = () => {
-    setStepIndex(0)
-    setIsPaused(false)
+  const handleTogglePause = () => {
+    setIsPaused((prev) => {
+      const next = !prev
+      if (next) {
+        stopNarration()
+      }
+      return next
+    })
   }
 
-  const renderAnimationScene = () => {
-    if (exercise.key === 'cognitive-unhooking') {
-      return (
-        <CognitiveUnhookingScene
-          isPaused={isPaused}
-          stepNumber={activeStep.stepNumber}
-        />
-      )
-    }
-
-    if (exercise.key === 'cognitive-restructuring' && exercise.restructuringExample) {
-      return (
-        <RestructuringCardsStage
-          currentStepNumber={activeStep.stepNumber}
-          example={exercise.restructuringExample}
-        />
-      )
-    }
-
-    if (exercise.key === 'progressive-muscle-relaxation') {
-      return (
-        <WomanPracticeIllustration
-          mode="muscle-relaxation"
-          cueTarget={activeStep.cueTarget}
-          isPaused={isPaused}
-        />
-      )
-    }
-
-    if (exercise.key === 'regulated-breathing') {
-      return (
-        <WomanPracticeIllustration
-          mode="breathing"
-          cueTarget={activeStep.cueTarget}
-          isPaused={isPaused}
-        />
-      )
-    }
-
-    if (exercise.key === 'self-compassion') {
-      return (
-        <WomanPracticeIllustration
-          mode="self-compassion"
-          cueTarget={activeStep.cueTarget}
-          isPaused={isPaused}
-        />
-      )
-    }
-
-    return (
-      <WomanPracticeIllustration
-        mode="grounding"
-        cueTarget={activeStep.cueTarget}
-        isPaused={isPaused}
-      />
-    )
+  const handleStopExercise = () => {
+    stopNarration()
+    onStopOrFinishEarly()
   }
+
+  const handleFinishNow = () => {
+    stopNarration()
+    onStopOrFinishEarly()
+  }
+
+  const progressPercent = Math.round(((stepIndex + 1) / totalSteps) * 100)
+  const primaryReference =
+    exercise.references[0]?.citation ??
+    'OMS, Doing What Matters in Times of Stress (2020).'
 
   return (
-    <CalmCard className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-[#EFEAE0] pb-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium uppercase tracking-wider text-[#5D8276]">
-            {stationTitle} · {exercise.title}
-          </p>
-          <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#23333D]">
-            {exercise.objective}
-          </h3>
-          <p className="text-sm text-[#5A6D78] leading-relaxed">
-            {exercise.briefExplanation}
-          </p>
-        </div>
+    <CalmCard className="space-y-4">
+      <p className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[var(--mut)]">
+        ~{minutesNumber} min · paso {stepIndex + 1} de {totalSteps}
+      </p>
 
-        <span className="inline-flex w-fit shrink-0 rounded-full bg-[#F2ECE2] px-3 py-1.5 text-xs font-medium text-[#3C4E57]">
-          {exercise.estimatedDurationLabel}
-        </span>
+      <div className="space-y-1">
+        <h2 className="font-display text-[1.45rem] font-semibold leading-[1.25] text-[var(--ink)]">
+          {exercise.title}
+        </h2>
+        <p className="text-[0.95rem] text-[var(--mut)]">
+          {exercise.objective}
+        </p>
       </div>
 
-      <div className="rounded-2xl bg-[#DCEAF2]/45 border border-[#C6DCE8] px-4 py-3 text-sm text-[#243B47] italic">
-        “{exercise.narration}”
-      </div>
-
-      {exercise.comfortNotice && (
-        <div className="rounded-2xl bg-[#F2ECE2] border border-[#DFD5C3] px-4 py-3 text-xs sm:text-sm text-[#4A4032]">
-          {exercise.comfortNotice}
-        </div>
-      )}
-
-      {renderAnimationScene()}
-
-      <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs font-medium text-[#5A6D78]">
-          <span>
-            Paso {stepIndex + 1} de {totalSteps}
-          </span>
-          <span>{activeStep.title}</span>
-        </div>
-
-        <div className="h-2 w-full rounded-full bg-[#EFEAE0] overflow-hidden" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-[#5D8276] transition-all duration-300"
-            style={{ width: `${((stepIndex + 1) / totalSteps) * 100}%` }}
-          />
-        </div>
-
-        <div className="min-h-[112px] rounded-2xl bg-[#FAF8F5] border border-[#E6E0D5] p-4 sm:p-5 flex flex-col justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${exercise.key}-${activeStep.stepNumber}`}
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="space-y-1.5"
-            >
-              <p className="font-display text-base sm:text-lg font-medium text-[#23333D] leading-relaxed">
-                {activeStep.instruction}
-              </p>
-              <p className="text-xs sm:text-sm text-[#5A6D78]">
-                {activeStep.visualCue}
-              </p>
-            </motion.div>
-          </AnimatePresence>
+      {/* Stage base (las escenas específicas llegan en la Fase E) */}
+      <div
+        role="img"
+        aria-label={`Escena del paso ${stepIndex + 1}: ${activeStep.title}`}
+        style={{
+          background:
+            'linear-gradient(180deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, transparent) 100%)',
+        }}
+        className="rounded-[20px] p-[0.6rem] text-center space-y-2"
+      >
+        <div className="rounded-[14px] bg-[var(--cl)]/75 px-4 py-6 text-[0.92rem] text-[var(--mut)]">
+          <p className="font-medium text-[var(--ink)]">{activeStep.title}</p>
+          <p className="mt-1">{activeStep.visualCue}</p>
+          {isPaused ? (
+            <p className="mt-2 text-xs italic text-[var(--mut)]">En pausa</p>
+          ) : null}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      {/* Texto del paso (Fraunces 400, 1.3rem/1.5, aria-live="polite") */}
+      <div className="min-h-[4.2rem] flex items-center py-1">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={`${exercise.key}-${activeStep.stepNumber}`}
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.5, ease: 'easeInOut' }}
+            style={{ fontWeight: 400 }}
+            className="font-display text-[1.3rem] leading-[1.5] text-[var(--ink)]"
+          >
+            {activeStep.instruction}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+
+      {/* Barra de progreso (5px, --line, relleno --acc con transición 0.8s) */}
+      <div
+        aria-hidden="true"
+        className="h-[5px] w-full overflow-hidden rounded-full bg-[var(--line)]"
+      >
+        <div
+          style={{
+            width: `${progressPercent}%`,
+            transition: 'width 0.8s ease',
+          }}
+          className="h-full rounded-full bg-[var(--acc)]"
+        />
+      </div>
+
+      {/* Controles principales: ← Atrás · Pausar/Reanudar · Siguiente → / Terminé */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex flex-wrap items-center gap-2">
           <CalmButton
-            variant="secondary"
+            variant="ghost"
             onClick={handleBack}
             disabled={stepIndex === 0}
-            aria-label="Paso anterior"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Volver</span>
+            <span>Atrás</span>
           </CalmButton>
 
           <CalmButton
-            variant="secondary"
-            onClick={() => setIsPaused((prev) => !prev)}
+            variant="ghost"
+            onClick={handleTogglePause}
             aria-pressed={isPaused}
           >
             {isPaused ? (
@@ -219,55 +207,41 @@ export function GuidedExerciseRunner({
               </>
             )}
           </CalmButton>
-
-          <CalmButton
-            variant="ghost"
-            onClick={handleRestartSteps}
-            aria-label="Reiniciar pasos del ejercicio"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Reiniciar</span>
-          </CalmButton>
         </div>
 
-        <CalmButton onClick={handleNext}>
-          <span>
-            {isLastStep ? 'Completar ejercicio y evaluar' : 'Siguiente paso'}
-          </span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        <CalmButton variant="primary" onClick={handleNext}>
+          {isLastStep ? (
+            <span>Terminé</span>
+          ) : (
+            <>
+              <span>Siguiente</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
         </CalmButton>
       </div>
 
-      <div className="rounded-2xl bg-[#E6EFEA]/55 border border-[#CFE0D7] p-4 space-y-2 text-xs text-[#374B44]">
-        <p className="font-medium">{exercise.closingMessage}</p>
-        <p className="text-[#52665F]">{exercise.limitationsNote}</p>
-
-        <button
-          type="button"
-          onClick={() => setShowReferences((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2D4A40] underline underline-offset-2 cursor-pointer pt-1"
-        >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>
-            {showReferences ? 'Ocultar fundamentación' : 'Ver fundamentación y referencias'}
-          </span>
-        </button>
-
-        {showReferences && (
-          <ul className="mt-2 space-y-1.5 pl-4 list-disc text-[11px] text-[#475B54]">
-            {exercise.references.map((ref) => (
-              <li key={ref.id}>{ref.citation}</li>
-            ))}
-          </ul>
+      {/* Fila centrada de LinkButtons */}
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1">
+        {hasSpeechSynthesis && (
+          <CalmButton variant="link" onClick={handleToggleNarration}>
+            {isSpeaking ? 'Detener narración' : 'Escuchar o detener narración'}
+          </CalmButton>
         )}
-      </div>
 
-      <div className="flex justify-end border-t border-[#EFEAE0] pt-3">
-        <CalmButton variant="ghost" onClick={onStopOrFinishEarly}>
-          <Square className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Detener y finalizar sesión</span>
+        <CalmButton variant="link" onClick={handleStopExercise}>
+          Detener este ejercicio
+        </CalmButton>
+
+        <CalmButton variant="link" onClick={handleFinishNow}>
+          Terminar por ahora
         </CalmButton>
       </div>
+
+      {/* Referencia breve */}
+      <p className="border-t border-[var(--line)] pt-3 text-[0.84rem] text-[var(--mut)]">
+        Inspirado en: {primaryReference}
+      </p>
     </CalmCard>
   )
 }

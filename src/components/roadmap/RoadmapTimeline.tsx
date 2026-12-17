@@ -1,16 +1,19 @@
-import { motion } from 'motion/react'
-import { Check, CircleDot, Clock, Circle } from 'lucide-react'
-import type { ProtocolStepDefinition } from '../../types/anxiety'
-import { cn } from '../../lib/utils'
+import { motion, useReducedMotion } from 'motion/react'
+import { Check, Sparkles } from 'lucide-react'
 
 interface RoadmapTimelineProps {
-  steps: ProtocolStepDefinition[]
+  steps: Array<{
+    id: string
+    stationTitle: string
+    estimatedMinutes?: number
+    isOptional?: boolean
+  }>
   currentStepIndex: number
   completedStepIds: string[]
   skippedStepIds: string[]
   protocolTitle: string
   protocolObjective: string
-  onSelectStepIndex?: (index: number) => void
+  onSelectStepIndex: (index: number) => void
 }
 
 export function RoadmapTimeline({
@@ -18,170 +21,130 @@ export function RoadmapTimeline({
   currentStepIndex,
   completedStepIds,
   skippedStepIds,
-  protocolTitle,
-  protocolObjective,
   onSelectStepIndex,
 }: RoadmapTimelineProps) {
-  if (steps.length === 0) return null
+  const prefersReducedMotion = useReducedMotion()
+  const totalStations = steps.length + 1
+  const completedCount = completedStepIds.length
+  const progressRatio = totalStations > 0 ? Math.min(1, completedCount / totalStations) : 0
 
-  const totalMinutes = steps.reduce((acc, s) => acc + s.estimatedMinutes, 0)
-  const clampedCurrent = Math.min(currentStepIndex, steps.length - 1)
-  const progressRatio =
-    steps.length <= 1
-      ? completedStepIds.length > 0
-        ? 1
-        : 0
-      : Math.min(1, Math.max(0, completedStepIds.length / (steps.length - 1)))
+  const isClosingSelected = currentStepIndex >= steps.length
+  const activeIndex = isClosingSelected ? steps.length : currentStepIndex
+
+  const activeStep = steps[currentStepIndex]
+  const currentStationNumber = isClosingSelected
+    ? totalStations
+    : Math.min(currentStepIndex + 1, steps.length)
+  const currentStationName = isClosingSelected
+    ? 'Cierre de sesión'
+    : activeStep?.stationTitle ?? 'Ejercicio'
+
+  const remainingMinutes = steps
+    .slice(currentStepIndex)
+    .filter((s) => !completedStepIds.includes(s.id) && !skippedStepIds.includes(s.id))
+    .reduce((acc, s) => acc + (s.estimatedMinutes || 2), 0)
+
+  const minutesLabel = Math.max(1, remainingMinutes || 2)
 
   return (
     <section
-      aria-label="Recorrido del protocolo"
-      className="w-full rounded-3xl bg-white/85 border border-[#E3DDD2] p-4 sm:p-6 shadow-[0_10px_30px_-15px_rgba(35,51,61,0.1)] space-y-5"
+      aria-label="Progreso del recorrido"
+      className="space-y-3 py-1"
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between border-b border-[#EFEAE0] pb-4">
-        <div className="space-y-1">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-[#5A6D78]">
-            Recorrido adaptado · {protocolTitle}
-          </p>
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#23333D]">
-            Tu camino paso a paso
-          </h2>
-          <p className="text-xs sm:text-sm text-[#5A6D78] max-w-xl">
-            {protocolObjective}
-          </p>
-        </div>
+      <div className="relative mx-auto max-w-160 px-4.75">
+        <div
+          aria-hidden="true"
+          className="absolute left-4.75 right-4.75 top-4.5 h-0.75 rounded-full bg-line"
+        />
 
-        <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F2ECE2] px-3 py-1.5 text-xs font-medium text-[#3C4E57] shrink-0">
-          <Clock className="h-3.5 w-3.5 text-[#5D8276]" aria-hidden="true" />
-          <span>Duración estimada: ~{totalMinutes} min</span>
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{ scaleX: progressRatio }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 1.4,
+            ease: 'easeInOut',
+          }}
+          style={{ transformOrigin: 'left center' }}
+          className="absolute left-4.75 right-4.75 top-4.5 h-0.75 rounded-full bg-sage"
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          {steps.map((step, idx) => {
+            const isDone = completedStepIds.includes(step.id)
+            const isCurrent = idx === currentStepIndex && !isClosingSelected
+            const canSelect = isDone || idx <= currentStepIndex
+
+            return (
+              <motion.button
+                key={step.id}
+                type="button"
+                disabled={!canSelect}
+                onClick={() => canSelect && onSelectStepIndex(idx)}
+                aria-label={`Estación ${idx + 1}: ${step.stationTitle}${isDone ? ', completada' : isCurrent ? ', activa' : ', pendiente'}`}
+                aria-current={isCurrent ? 'step' : undefined}
+                animate={
+                  isCurrent && !prefersReducedMotion
+                    ? { scale: [1, 1.06, 1] }
+                    : { scale: 1 }
+                }
+                transition={
+                  isCurrent && !prefersReducedMotion
+                    ? { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.2 }
+                }
+                style={
+                  isCurrent
+                    ? { boxShadow: '0 0 0 6px color-mix(in srgb, var(--acc) 25%, transparent)' }
+                    : undefined
+                }
+                className={[
+                  'flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition-colors',
+                  isDone
+                    ? 'border-transparent bg-sage text-ink cursor-pointer'
+                    : isCurrent
+                      ? 'border-transparent bg-acc text-acc-i cursor-pointer'
+                      : 'border-line bg-cl text-mut opacity-75 cursor-default',
+                ].join(' ')}
+              >
+                {isDone ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <span>{idx + 1}</span>
+                )}
+              </motion.button>
+            )
+          })}
+
+          <div
+            aria-label="Estación de cierre"
+            style={
+              activeIndex === steps.length
+                ? { boxShadow: '0 0 0 6px color-mix(in srgb, var(--acc) 25%, transparent)' }
+                : undefined
+            }
+            className={[
+              'flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full border text-sm font-bold',
+              activeIndex === steps.length
+                ? 'border-transparent bg-acc text-acc-i'
+                : 'border-line bg-cl text-mut opacity-75',
+            ].join(' ')}
+          >
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </div>
         </div>
       </div>
 
-      {/* Línea animada SVG para escritorio y vista de estaciones */}
-      <div className="space-y-4">
-        <div className="hidden sm:block px-2" aria-hidden="true">
-          <svg
-            viewBox="0 0 800 24"
-            className="w-full h-5 overflow-visible"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <line
-              x1="20"
-              y1="12"
-              x2="780"
-              y2="12"
-              stroke="#E3DDD2"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <motion.line
-              x1="20"
-              y1="12"
-              x2="780"
-              y2="12"
-              stroke="#5D8276"
-              strokeWidth="4"
-              strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: progressRatio }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
-            />
-          </svg>
-        </div>
-
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {steps.map((step, index) => {
-            const isCompleted = completedStepIds.includes(step.id)
-            const isSkipped = skippedStepIds.includes(step.id)
-            const isCurrent = !isCompleted && index === clampedCurrent
-
-            const statusLabel = isCompleted
-              ? 'Completada'
-              : isCurrent
-                ? 'Estación actual'
-                : isSkipped
-                  ? 'Omitida'
-                  : 'Pendiente'
-
-            const canClick = Boolean(onSelectStepIndex) && index <= clampedCurrent
-
-            return (
-              <li key={step.id} className="relative">
-                <motion.button
-                  type="button"
-                  disabled={!canClick}
-                  onClick={() => canClick && onSelectStepIndex?.(index)}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: index * 0.05 }}
-                  aria-current={isCurrent ? 'step' : undefined}
-                  className={cn(
-                    'w-full h-full text-left rounded-2xl border p-3.5 transition-all flex flex-col justify-between gap-3',
-                    canClick ? 'cursor-pointer' : 'cursor-default',
-                    isCurrent
-                      ? 'bg-[#E6EFEA]/80 border-[#5D8276] ring-1 ring-[#5D8276]/40 shadow-xs'
-                      : isCompleted
-                        ? 'bg-[#FAF8F5] border-[#C9DBD3]'
-                        : 'bg-white border-[#EAE4D9] opacity-85',
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={cn(
-                        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                        isCompleted
-                          ? 'bg-[#5D8276] text-white'
-                          : isCurrent
-                            ? 'bg-[#DCEAF2] text-[#23333D] border border-[#647D8C]/40'
-                            : 'bg-[#F2ECE2] text-[#5A6D78]',
-                      )}
-                    >
-                      {isCompleted ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : isCurrent ? (
-                        <CircleDot className="h-4 w-4 text-[#3B5B6E]" aria-hidden="true" />
-                      ) : (
-                        <Circle className="h-3 w-3 opacity-60" aria-hidden="true" />
-                      )}
-                    </span>
-
-                    <span
-                      className={cn(
-                        'rounded-full px-2 py-0.5 text-[10px] font-medium',
-                        isCurrent
-                          ? 'bg-[#5D8276] text-white'
-                          : isCompleted
-                            ? 'bg-[#E6EFEA] text-[#2D4A40]'
-                            : 'bg-[#F2ECE2] text-[#5A6D78]',
-                      )}
-                    >
-                      {statusLabel}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-medium text-[#5A6D78]">
-                      ESTACIÓN {index + 1}
-                      {step.optional ? ' · Opcional' : ''}
-                    </p>
-                    <p className="font-display text-sm font-semibold text-[#23333D] leading-snug">
-                      {step.stationTitle}
-                    </p>
-                    <p className="text-xs text-[#5A6D78]">{step.shortLabel}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-[#6E7F89] pt-1 border-t border-[#F0EBE1]">
-                    <span>~{step.estimatedMinutes} min</span>
-                    {step.optional && !isCompleted && (
-                      <span className="text-[#5A6D78]">A tu ritmo</span>
-                    )}
-                  </div>
-                </motion.button>
-              </li>
-            )
-          })}
-        </ol>
+      <div className="text-center space-y-0.5 pt-1">
+        <p className="font-display text-[1rem] font-semibold text-ink">
+          Estación {currentStationNumber} de {totalStations}: {currentStationName}
+          {activeStep?.isOptional ? (
+            <span className="italic font-normal text-mut"> (opcional)</span>
+          ) : null}
+        </p>
+        <p className="text-[0.88rem] text-mut">
+          Quedan unos {minutesLabel} min · puedes terminar cuando quieras
+        </p>
       </div>
     </section>
   )
