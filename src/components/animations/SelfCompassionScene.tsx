@@ -1,85 +1,98 @@
-import { motion, useReducedMotion } from 'motion/react'
-import type { ExerciseStepInstruction } from '../../data/exercises'
+import type { CSSProperties } from 'react'
+import { useReducedMotion } from 'motion/react'
 
 interface SelfCompassionSceneProps {
-  cueTarget: ExerciseStepInstruction['cueTarget']
+  stepNumber: number
   isPaused: boolean
 }
 
+const DISTANCES = [78, 58, 40, 26] as const
+
 export function SelfCompassionScene({
-  cueTarget,
+  stepNumber,
   isPaused,
 }: SelfCompassionSceneProps) {
   const prefersReducedMotion = useReducedMotion()
+  const idx = Math.max(0, Math.min(3, stepNumber - 1))
+  const prevDist = idx > 0 ? DISTANCES[idx - 1] : 92
+  const nextDist = DISTANCES[idx]
+  const playState = isPaused || prefersReducedMotion ? 'paused' : 'running'
 
-  const stageCaption =
-    cueTarget === 'compassion-notice'
-      ? 'Reconocer el momento con calidez'
-      : cueTarget === 'compassion-humanity'
-        ? 'Compartir una experiencia humana común'
-        : 'Ofrecerte un trato amable y sereno'
+  const haloStyle: CSSProperties = {
+    transformBox: 'fill-box',
+    transformOrigin: 'center',
+    animation: prefersReducedMotion
+      ? 'none'
+      : 'calm-breathe 8s ease-in-out infinite',
+    animationPlayState: playState,
+  }
 
-  const shouldAnimate = !isPaused && !prefersReducedMotion
+  const leftMoveStyle: CSSProperties = {
+    ['--f' as string]: `${-prevDist}`,
+    ['--t' as string]: `${-nextDist}`,
+    animation: prefersReducedMotion ? 'none' : 'calm-selfc-mv 2.4s ease forwards',
+    animationPlayState: playState,
+  }
+
+  const rightMoveStyle: CSSProperties = {
+    ['--f' as string]: `${prevDist}`,
+    ['--t' as string]: `${nextDist}`,
+    animation: prefersReducedMotion ? 'none' : 'calm-selfc-mv 2.4s ease forwards',
+    animationPlayState: playState,
+  }
 
   return (
     <div
-      className="w-full rounded-2xl bg-[#FAF8F5] border border-[#E5DFD3] p-4"
-      role="img"
-      aria-label="Animación visual de autocompasión con resplandor cálido y sereno"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, transparent) 100%)',
+      }}
+      className="rounded-[20px] p-[0.6rem]"
     >
       <svg
-        viewBox="0 0 360 175"
-        className="w-full h-auto max-h-48 mx-auto overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 320 190"
+        role="img"
+        aria-label="Dos formas cálidas que se acercan con ternura"
+        className="mx-auto block h-auto w-full max-w-[340px]"
       >
-        <defs>
-          <radialGradient id="compassionGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#F2ECE2" stopOpacity="0.95" />
-            <stop offset="55%" stopColor="#ECEAF6" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FAF8F5" stopOpacity="0" />
-          </radialGradient>
-        </defs>
+        <style>{`
+          @keyframes calm-selfc-mv {
+            from { transform: translateX(calc(var(--f) * 1px)); }
+            to { transform: translateX(calc(var(--t) * 1px)); }
+          }
+        `}</style>
 
-        <rect x="6" y="6" width="348" height="163" rx="22" fill="#FFFFFF" stroke="#ECE6DC" />
-
-        {/* Resplandor cálido envolvente */}
-        <motion.circle
-          cx="180"
-          cy="88"
-          r="64"
-          fill="url(#compassionGlow)"
-          animate={shouldAnimate ? { scale: [0.97, 1.05, 0.97], opacity: [0.8, 1, 0.8] } : { scale: 1, opacity: 0.9 }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ transformOrigin: '180px 88px' }}
-        />
-
-        {/* Anillo suave de contención */}
         <circle
-          cx="180"
-          cy="88"
-          r="38"
-          fill="#E6EFEA"
-          fillOpacity="0.7"
-          stroke="#87A89A"
-          strokeWidth="1.6"
+          cx="160"
+          cy="95"
+          r="84"
+          fill="var(--warm)"
+          opacity="0.3"
+          style={haloStyle}
         />
 
-        {/* Corazón / símbolo suave de cuidado */}
-        <motion.path
-          d="M180 105C180 105 161 93.2 161 80.5C161 74.8 165.4 70.5 170.8 70.5C174.5 70.5 177.9 72.5 180 75.6C182.1 72.5 185.5 70.5 189.2 70.5C194.6 70.5 199 74.8 199 80.5C199 93.2 180 105 180 105Z"
-          fill="#5D8276"
-          fillOpacity="0.82"
-          animate={shouldAnimate ? { scale: [1, 1.04, 1] } : { scale: 1 }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ transformOrigin: '180px 88px' }}
-        />
+        <g
+          style={{
+            ...leftMoveStyle,
+            ...(prefersReducedMotion
+              ? { transform: `translateX(${-nextDist}px)` }
+              : {}),
+          }}
+        >
+          <circle cx="160" cy="95" r="36" fill="var(--lav)" />
+        </g>
+
+        <g
+          style={{
+            ...rightMoveStyle,
+            ...(prefersReducedMotion
+              ? { transform: `translateX(${nextDist}px)` }
+              : {}),
+          }}
+        >
+          <circle cx="160" cy="95" r="36" fill="var(--sage)" />
+        </g>
       </svg>
-
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6D78]">
-        <span>{stageCaption}</span>
-        <span>{isPaused ? 'En pausa' : 'Calma y cercanía'}</span>
-      </div>
     </div>
   )
 }
