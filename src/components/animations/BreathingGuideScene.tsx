@@ -1,91 +1,122 @@
-import { motion, useReducedMotion } from 'motion/react'
-import type { ExerciseStepInstruction } from '../../data/exercises'
+import { useEffect, useRef, useState } from 'react'
+import { animate, useReducedMotion } from 'motion/react'
 
 interface BreathingGuideSceneProps {
-  cueTarget: ExerciseStepInstruction['cueTarget']
   isPaused: boolean
 }
 
-export function BreathingGuideScene({
-  cueTarget,
-  isPaused,
-}: BreathingGuideSceneProps) {
+const CYCLE_MS = 10000
+
+export function BreathingGuideScene({ isPaused }: BreathingGuideSceneProps) {
   const prefersReducedMotion = useReducedMotion()
+  const sphereRef = useRef<SVGCircleElement | null>(null)
+  const controlsRef = useRef<ReturnType<typeof animate> | null>(null)
+  const [label, setLabel] = useState<'Inhala suave…' | 'Exhala con calma…'>(
+    'Inhala suave…',
+  )
 
-  const phaseLabel =
-    cueTarget === 'breath-inhale'
-      ? 'Inhalación suave (ritmo cómodo)'
-      : cueTarget === 'breath-exhale'
-        ? 'Exhalación tranquila (sin forzar)'
-        : 'Ritmo natural y flexible'
+  useEffect(() => {
+    const el = sphereRef.current
+    if (!el) return
 
-  const getScaleTarget = () => {
-    if (isPaused || prefersReducedMotion) return 1
-    if (cueTarget === 'breath-inhale') return [0.94, 1.12, 0.94]
-    if (cueTarget === 'breath-exhale') return [1.1, 0.9, 1.1]
-    return [0.97, 1.05, 0.97]
-  }
+    controlsRef.current?.stop()
 
-  const durationSeconds =
-    cueTarget === 'breath-inhale'
-      ? 6.5
-      : cueTarget === 'breath-exhale'
-        ? 7.5
-        : 6
+    if (prefersReducedMotion) {
+      el.style.opacity = '0.9'
+      el.style.transform = 'scale(1)'
+      return
+    }
+
+    el.style.opacity = '1'
+    const controls = animate(
+      el,
+      { scale: [0.72, 1.3, 0.72] },
+      {
+        duration: 10,
+        times: [0, 0.4, 1],
+        repeat: Infinity,
+        ease: 'easeInOut',
+      },
+    )
+
+    if (isPaused) {
+      controls.pause()
+    }
+
+    controlsRef.current = controls
+
+    return () => {
+      controls.stop()
+    }
+  }, [isPaused, prefersReducedMotion])
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setLabel('Inhala suave…')
+      return
+    }
+
+    const updateLabel = () => {
+      const timeSec = controlsRef.current?.time ?? 0
+      const posInCycle = ((timeSec % 10) + 10) % 10
+      setLabel(posInCycle < 4 ? 'Inhala suave…' : 'Exhala con calma…')
+    }
+
+    updateLabel()
+    if (isPaused) return
+
+    const timer = window.setInterval(updateLabel, 250)
+    return () => window.clearInterval(timer)
+  }, [isPaused, prefersReducedMotion])
 
   return (
     <div
-      className="w-full rounded-2xl bg-[#FAF8F5] border border-[#E5DFD3] p-4"
-      role="img"
-      aria-label="Animación visual de respiración regulada con expansión y contracción suave"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--bg2) 0%, color-mix(in srgb, var(--bg2) 40%, transparent) 100%)',
+      }}
+      className="rounded-[20px] p-[0.6rem] text-center space-y-2"
     >
       <svg
-        viewBox="0 0 360 175"
-        className="w-full h-auto max-h-48 mx-auto overflow-visible"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 320 210"
+        role="img"
+        aria-label="Esfera que se expande y se contrae"
+        className="mx-auto block h-auto w-full max-w-[320px]"
       >
-        <rect x="6" y="6" width="348" height="163" rx="22" fill="#FFFFFF" stroke="#ECE6DC" />
-
-        {/* Halo exterior calmado */}
+        <defs>
+          <radialGradient id="calm-breath-grad">
+            <stop offset="0" style={{ stopColor: 'var(--lav)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--blue)' }} />
+          </radialGradient>
+        </defs>
+        <circle cx="160" cy="105" r="92" fill="var(--blue)" opacity="0.25" />
         <circle
-          cx="180"
-          cy="88"
-          r="56"
-          fill="#DCEAF2"
-          fillOpacity="0.38"
-          stroke="#C6DCE8"
-          strokeWidth="1.2"
-        />
-
-        {/* Círculo principal con expansión/contracción pausada */}
-        <motion.circle
-          cx="180"
-          cy="88"
-          r="40"
-          fill="#E6EFEA"
-          stroke="#5D8276"
-          strokeWidth="2"
-          animate={{
-            scale: getScaleTarget(),
-            opacity: isPaused ? 0.85 : [0.82, 1, 0.82],
+          ref={sphereRef}
+          cx="160"
+          cy="105"
+          r="62"
+          fill="url(#calm-breath-grad)"
+          style={{
+            transformBox: 'fill-box',
+            transformOrigin: 'center',
+            ...(prefersReducedMotion ? { transition: 'opacity 1.2s ease' } : {}),
           }}
-          transition={{
-            duration: durationSeconds,
-            repeat: isPaused || prefersReducedMotion ? 0 : Infinity,
-            ease: 'easeInOut',
-          }}
-          style={{ transformOrigin: '180px 88px' }}
         />
-
-        {/* Núcleo suave */}
-        <circle cx="180" cy="88" r="10" fill="#87A89A" fillOpacity="0.65" />
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A6D78]">
-        <span>{phaseLabel}</span>
-        <span>{isPaused ? 'En pausa' : 'Movimiento calmado'}</span>
-      </div>
+      <p
+        aria-live="polite"
+        style={{ fontWeight: 600, minHeight: '1.6em' }}
+        className="font-display text-[1.15rem] text-ink"
+      >
+        {label}
+      </p>
+
+      {!prefersReducedMotion && (
+        <span className="sr-only" data-cycle-ms={CYCLE_MS}>
+          Ciclo de 10 segundos: 4 segundos inhalando y 6 segundos exhalando
+        </span>
+      )}
     </div>
   )
 }
