@@ -14,7 +14,7 @@ interface PrayerStep {
 const PRAYER_STEPS: PrayerStep[] = [
   {
     title: 'Abrir el espacio',
-    text: '«Señor, se que sostienes mi vida, hoy llego tal como estoy, con este peso y esta inquietud. Dame calma para estar aquí.»',
+    text: '«Señor, sé que sostienes mi vida; hoy llego tal como estoy, con este peso y esta inquietud. Dame calma para estar aquí.»',
     cue: 'Respira con naturalidad y suelta los hombros al leer.',
   },
   {

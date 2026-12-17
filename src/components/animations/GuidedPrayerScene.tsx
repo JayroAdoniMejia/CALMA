@@ -34,39 +34,58 @@ export function GuidedPrayerScene({
       <svg
         viewBox="0 0 320 190"
         role="img"
-        aria-label="Luz cálida y serena que acompaña una oración guiada para calmar la ansiedad"
+        aria-label="Manos orando en calma rodeadas de un halo suave"
         className="mx-auto block h-auto w-full max-w-[340px]"
       >
+        {/* Halo cálido exterior */}
         <circle
           cx="160"
-          cy="95"
-          r="78"
+          cy="96"
+          r="76"
           fill="var(--warm)"
-          opacity="0.28"
+          opacity="0.32"
           style={haloStyle}
         />
+
+        {/* Círculo interior lavanda/salvia */}
         <circle
           cx="160"
-          cy="95"
-          r={42 + progressStep * 5}
+          cy="96"
+          r={48 + progressStep * 3}
           fill="var(--lav)"
-          opacity="0.35"
+          opacity="0.32"
           style={{
             transition: prefersReducedMotion ? 'none' : 'r 0.8s ease',
           }}
         />
-        <circle
-          cx="160"
-          cy="95"
-          r="26"
+
+        {/* Manos orando estilizadas (trazos con --ink y relleno con --cl) */}
+        <g
           fill="var(--cl)"
-          stroke="var(--acc)"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M160 76c7 8 11 14 11 20a11 11 0 0 1-22 0c0-6 4-12 11-20z"
-          fill="var(--sage)"
-        />
+          stroke="var(--ink)"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {/* Palma y dedos izquierdos */}
+          <path d="M158 44c-5 7-12 21-15 38-3 15-5 28-14 42l-18 22 18 14 19-20c6-7 12-14 28-16z" />
+          {/* Palma y dedos derechos */}
+          <path d="M162 44c5 7 12 21 15 38 3 15 5 28 14 42l18 22-18 14-19-20c-6-7-12-14-28-16z" />
+          {/* Línea central entre palmas */}
+          <path
+            d="M160 47v97"
+            stroke="var(--acc)"
+            strokeWidth="2"
+            fill="none"
+          />
+          {/* Pulgar suave */}
+          <path
+            d="M156 104c-8 4-15 11-20 19"
+            stroke="var(--sage)"
+            strokeWidth="2.4"
+            fill="none"
+          />
+        </g>
       </svg>
     </div>
   )
