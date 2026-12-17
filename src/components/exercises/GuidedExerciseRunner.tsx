@@ -11,6 +11,7 @@ import { RestructuringCardsStage } from '../animations/RestructuringCardsStage'
 import { MuscleRelaxationScene } from '../animations/MuscleRelaxationScene'
 import { BreathingGuideScene } from '../animations/BreathingGuideScene'
 import { SelfCompassionScene } from '../animations/SelfCompassionScene'
+import { GuidedPrayerCard } from './GuidedPrayerCard'
 
 interface GuidedExerciseRunnerProps {
   exerciseKey: ExerciseKey
@@ -31,6 +32,7 @@ export function GuidedExerciseRunner({
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [reframeNotes, setReframeNotes] = useState<Record<number, string>>({})
   const [noTensionMode, setNoTensionMode] = useState(false)
+  const [showPrayer, setShowPrayer] = useState(false)
 
   const hasSpeechSynthesis =
     typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -47,6 +49,7 @@ export function GuidedExerciseRunner({
     setIsPaused(false)
     setReframeNotes({})
     setNoTensionMode(false)
+    setShowPrayer(false)
     stopNarration()
     return () => {
       stopNarration()
@@ -58,6 +61,18 @@ export function GuidedExerciseRunner({
     stopNarration()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex])
+
+  if (showPrayer) {
+    return (
+      <GuidedPrayerCard
+        onDone={() => {
+          setShowPrayer(false)
+          onCompleteExercise()
+        }}
+        onCancel={() => setShowPrayer(false)}
+      />
+    )
+  }
 
   const totalSteps = exercise.steps.length
   const activeStep = exercise.steps[stepIndex] ?? exercise.steps[0]
@@ -297,6 +312,16 @@ export function GuidedExerciseRunner({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1">
+        <CalmButton
+          variant="link"
+          onClick={() => {
+            stopNarration()
+            setShowPrayer(true)
+          }}
+        >
+          Oración guiada para calmar la ansiedad
+        </CalmButton>
+
         {hasSpeechSynthesis && (
           <CalmButton variant="link" onClick={handleToggleNarration}>
             {isSpeaking ? 'Detener narración' : 'Escuchar o detener narración'}
