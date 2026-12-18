@@ -1,6 +1,13 @@
 import type { ExerciseKey } from '../types/anxiety'
 import { SCIENTIFIC_REFERENCES, type ScientificReference } from './references'
 
+export type ControlChoiceKey = 'can-act' | 'part-only' | 'not-in-my-hands'
+
+export interface ExerciseChoiceOption {
+  key: ControlChoiceKey
+  label: string
+}
+
 export interface ExerciseStepInstruction {
   stepNumber: number
   title: string
@@ -28,6 +35,11 @@ export interface ExerciseStepInstruction {
     | 'compassion-notice'
     | 'compassion-humanity'
     | 'compassion-kindness'
+  options?: string[]
+  choiceButtons?: ExerciseChoiceOption[]
+  allowsCustomText?: boolean
+  customTextPlaceholder?: string
+  stepClosingNote?: string
 }
 
 export interface RestructuringExample {
@@ -50,6 +62,132 @@ export interface GuidedExerciseDefinition {
   closingMessage: string
   limitationsNote: string
   references: ScientificReference[]
+}
+
+export const NEXT_STEP_TITLE = 'Encuentra tu siguiente paso'
+
+export const NEXT_STEP_OBJECTIVE =
+  'Reconocer lo que pesa, ver qué está en tus manos y llevarte una frase y un paso que te acompañen.'
+
+export const NEXT_STEP_CLOSING_MESSAGE =
+  'Llevas contigo una frase y un paso. Eso ya es avanzar.'
+
+export const NEXT_STEP_OPTIONS_STEP_1 = [
+  'Me preocupa lo que viene',
+  'Siento que no doy abasto',
+  'Algo ya pasó y me pesa',
+  'No sé bien qué es',
+] as const
+
+export const NEXT_STEP_CHOICES_STEP_2: ExerciseChoiceOption[] = [
+  { key: 'can-act', label: 'Puedo hacer algo' },
+  { key: 'part-only', label: 'Solo una parte' },
+  { key: 'not-in-my-hands', label: 'No depende de mí' },
+]
+
+export const NEXT_STEP_OPTIONS_STEP_3A = [
+  'Escribir a alguien de confianza',
+  'Anotar lo que sigue',
+  'Descansar un poco primero',
+  'Pedir ayuda con una parte',
+] as const
+
+export const NEXT_STEP_OPTIONS_STEP_3B = [
+  'Descansar',
+  'Hablar con alguien',
+  'Hacer algo que me haga bien',
+  'Salir un momento a respirar aire',
+] as const
+
+export const NEXT_STEP_OPTIONS_STEP_4 = [
+  'Alguien me apoyó',
+  'Fui paso a paso',
+  'Me di tiempo',
+  'Pedí ayuda',
+] as const
+
+export const NEXT_STEP_OPTIONS_STEP_5 = [
+  'Es difícil, y puedo dar un paso a la vez.',
+  'No tengo que resolverlo hoy.',
+  'No estoy solo/a; puedo pedir ayuda.',
+  'Ya he salido adelante antes, y puedo apoyarme en eso.',
+] as const
+
+export function getNextStepBranchSteps(
+  choice: ControlChoiceKey = 'part-only',
+): ExerciseStepInstruction[] {
+  const isNotInHands = choice === 'not-in-my-hands'
+
+  const step3: ExerciseStepInstruction = isNotInHands
+    ? {
+        stepNumber: 3,
+        title: 'Cómo acompañarte hoy',
+        instruction:
+          'No lo elegiste y no puedes cambiarlo hoy. Lo que sí puedes decidir es cómo te acompañas mientras tanto. ¿Qué te ayudaría esta noche?',
+        visualCue: 'Elige o escribe un gesto amable para esta noche.',
+        cueTarget: 'thought-alternatives',
+        options: [...NEXT_STEP_OPTIONS_STEP_3B],
+        allowsCustomText: true,
+        customTextPlaceholder:
+          'Escribe algo que te acompañe esta noche (opcional)...',
+      }
+    : {
+        stepNumber: 3,
+        title: 'Un paso pequeño',
+        instruction:
+          'Elige un paso pequeño, de diez minutos o menos, que sí está en tus manos. ¿Quién podría acompañarte o ayudarte con eso?',
+        visualCue: 'Elige o escribe un paso breve y alcanzable.',
+        cueTarget: 'thought-alternatives',
+        options: [...NEXT_STEP_OPTIONS_STEP_3A],
+        allowsCustomText: true,
+        customTextPlaceholder:
+          'Escribe un paso pequeño o quién puede acompañarte (opcional)...',
+      }
+
+  return [
+    {
+      stepNumber: 1,
+      title: 'Ponle nombre a lo que pesa',
+      instruction:
+        'Tiene sentido que esto te pese. Si quieres, ponle nombre a lo que te preocupa. Puede ser una frase corta, o puedes solo pensarlo.',
+      visualCue: 'Elige una opción o escribe una frase breve si lo deseas.',
+      cueTarget: 'thought-identify',
+      options: [...NEXT_STEP_OPTIONS_STEP_1],
+      allowsCustomText: true,
+      customTextPlaceholder: 'Ponle nombre a lo que pesa (opcional)...',
+    },
+    {
+      stepNumber: 2,
+      title: '¿Cuánto depende de ti?',
+      instruction: 'Sin juzgar: ¿qué tanto está en tus manos?',
+      visualCue: 'Elige cómo sientes hoy este tema.',
+      cueTarget: 'thought-evidence',
+      choiceButtons: NEXT_STEP_CHOICES_STEP_2,
+    },
+    step3,
+    {
+      stepNumber: 4,
+      title: 'Lo que ya has logrado',
+      instruction:
+        'Piensa en algo difícil que ya has atravesado. ¿Qué te ayudó entonces? Esa fuerza sigue contigo.',
+      visualCue: 'Recuerda un recurso o apoyo que ya te sostuvo.',
+      cueTarget: 'compassion-humanity',
+      options: [...NEXT_STEP_OPTIONS_STEP_4],
+      allowsCustomText: true,
+      customTextPlaceholder: 'Escribe qué te ayudó antes (opcional)...',
+    },
+    {
+      stepNumber: 5,
+      title: 'Tu frase de apoyo',
+      instruction: 'Elige o escribe una frase que te acompañe ahora.',
+      visualCue: 'Elige una frase o escribe la tuya propia.',
+      cueTarget: 'thought-balanced',
+      options: [...NEXT_STEP_OPTIONS_STEP_5],
+      allowsCustomText: true,
+      customTextPlaceholder: 'Escribe tu propia frase de apoyo (opcional)...',
+      stepClosingNote: NEXT_STEP_CLOSING_MESSAGE,
+    },
+  ]
 }
 
 const GROUNDING_SENSORY_EXERCISE: GuidedExerciseDefinition = {
@@ -167,65 +305,21 @@ const COGNITIVE_UNHOOKING_EXERCISE: GuidedExerciseDefinition = {
 
 const COGNITIVE_RESTRUCTURING_EXERCISE: GuidedExerciseDefinition = {
   key: 'cognitive-restructuring',
-  title: 'Reestructuración cognitiva',
-  objective:
-    'Examinar interpretaciones preocupantes y construir una perspectiva equilibrada.',
+  title: NEXT_STEP_TITLE,
+  objective: NEXT_STEP_OBJECTIVE,
   briefExplanation:
-    'Revisar con calma un pensamiento preocupante paso a paso. Escribir tus notas es totalmente opcional y permanece solo en tu memoria local durante esta sesión.',
-  estimatedDurationLabel: 'Duración aproximada: 3–4 minutos',
+    'Un recorrido cálido y opcional para nombrar lo que pesa, distinguir qué está en tus manos, recordar lo que te sostiene y llevarte una frase y un paso. Todo queda solo en esta sesión.',
+  estimatedDurationLabel: 'Duración aproximada: 4 minutos',
   narration:
-    'Vamos a examinar ese pensamiento con tranquilidad. No se trata de juzgarte, sino de comprender mejor lo que está pasando.',
-  restructuringExample: {
-    initialThought: 'Todo va a salir mal y no podré manejarlo.',
-    evidenceNote:
-      'Estar preocupado o sentir presión no demuestra por sí solo que el desenlace esté decidido.',
-    otherPossibilitiesNote:
-      'Pueden surgir retos manejables, cambios graduales o apoyos que aún no he considerado.',
-    balancedThought:
-      'No sé exactamente qué sucederá. Puede que encuentre dificultades, pero puedo ocuparme de una cosa a la vez y buscar ayuda cuando la necesite.',
-  },
-  steps: [
-    {
-      stepNumber: 1,
-      title: 'Identificar el pensamiento',
-      instruction:
-        'Identifica el pensamiento que está generando malestar ahora mismo (por ejemplo: «Todo va a salir mal y no podré manejarlo»).',
-      visualCue: 'Enfocamos la tarjeta del pensamiento inicial con calma.',
-      cueTarget: 'thought-identify',
-    },
-    {
-      stepNumber: 2,
-      title: 'Examinar qué hechos existen',
-      instruction:
-        'Examina qué hechos existen de forma objetiva, separando datos observables de suposiciones o miedos.',
-      visualCue: 'Transformamos la mirada hacia las evidencias concretas.',
-      cueTarget: 'thought-evidence',
-    },
-    {
-      stepNumber: 3,
-      title: 'Considerar otras posibilidades',
-      instruction:
-        'Considera otras posibilidades realistas sobre cómo puede desarrollarse la situación.',
-      visualCue: 'Abrimos espacio a otras perspectivas posibles.',
-      cueTarget: 'thought-alternatives',
-    },
-    {
-      stepNumber: 4,
-      title: 'Construir una interpretación equilibrada',
-      instruction:
-        'Construye una interpretación equilibrada y realista que reconozca tus recursos y límites actuales.',
-      visualCue: 'Consolidamos una perspectiva equilibrada y serena.',
-      cueTarget: 'thought-balanced',
-    },
-  ],
-  closingMessage:
-    'Construir una mirada más equilibrada no exige forzar un optimismo rígido, sino ampliar lo que puedes ver.',
+    'Tiene sentido que esto te pese. Vamos paso a paso, sin exigencias y a tu ritmo.',
+  steps: getNextStepBranchSteps('part-only'),
+  closingMessage: NEXT_STEP_CLOSING_MESSAGE,
   limitationsNote:
-    'Técnica de autoayuda inspirada en principios cognitivo-conductuales. No reemplaza la terapia psicológica ni una evaluación clínica.',
+    'Adaptación de diseño inspirada en principios de TCC y aceptación (Papola et al., 2024; Chin et al., 2024; OMS, 2020). Pendiente de contrastar con las fuentes. No sustituye atención médica ni psicológica.',
   references: [
     SCIENTIFIC_REFERENCES.papolaEtAl2024,
     SCIENTIFIC_REFERENCES.chinEtAl2024,
-    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
     SCIENTIFIC_REFERENCES.niceCg113,
   ],
 }
@@ -456,9 +550,9 @@ export function getExerciseDefinition(key: ExerciseKey): GuidedExerciseDefinitio
       duration: 'Duración aproximada: 2 minutos',
     },
     'cognitive-restructuring': {
-      title: 'Reestructuración cognitiva',
-      objective: 'Examinar interpretaciones preocupantes y construir una perspectiva equilibrada.',
-      duration: 'Duración aproximada: 3–4 minutos',
+      title: NEXT_STEP_TITLE,
+      objective: NEXT_STEP_OBJECTIVE,
+      duration: 'Duración aproximada: 4 minutos',
     },
     'progressive-muscle-relaxation': {
       title: 'Relajación muscular progresiva',
