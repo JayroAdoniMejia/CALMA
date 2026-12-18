@@ -14,7 +14,10 @@ import { SupportResourcesCard } from '../shared/SupportResourcesCard'
 import { GroundingScene } from '../animations/GroundingScene'
 import { CognitiveUnhookingScene } from '../animations/CognitiveUnhookingScene'
 import { RestructuringCardsStage } from '../animations/RestructuringCardsStage'
-import { MuscleRelaxationScene } from '../animations/MuscleRelaxationScene'
+import {
+  MuscleRelaxationScene,
+  type MusclePhase,
+} from '../animations/MuscleRelaxationScene'
 import { BreathingGuideScene } from '../animations/BreathingGuideScene'
 import { SelfCompassionScene } from '../animations/SelfCompassionScene'
 import { GuidedPrayerCard } from './GuidedPrayerCard'
@@ -40,6 +43,7 @@ export function GuidedExerciseRunner({
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [reframeNotes, setReframeNotes] = useState<Record<number, string>>({})
   const [noTensionMode, setNoTensionMode] = useState(false)
+  const [musclePhase, setMusclePhase] = useState<MusclePhase>('tense')
   const [showPrayer, setShowPrayer] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
 
@@ -65,6 +69,7 @@ export function GuidedExerciseRunner({
     setIsPaused(false)
     setReframeNotes({})
     setNoTensionMode(false)
+    setMusclePhase('tense')
     setShowPrayer(false)
     setHelpOpen(false)
     setControlChoice(null)
@@ -78,6 +83,7 @@ export function GuidedExerciseRunner({
   }, [exerciseKey, stationTitle])
 
   useEffect(() => {
+    setMusclePhase('tense')
     stopNarration()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex])
@@ -142,10 +148,8 @@ export function GuidedExerciseRunner({
 
   const handleSkipZone = () => {
     stopNarration()
-    if (stepIndex + 2 < totalSteps) {
-      setStepIndex((prev) => prev + 2)
-    } else if (!isLastStep) {
-      setStepIndex(totalSteps - 1)
+    if (stepIndex + 1 < totalSteps) {
+      setStepIndex((prev) => prev + 1)
     } else {
       onCompleteExercise()
     }
@@ -201,13 +205,19 @@ export function GuidedExerciseRunner({
     }
 
     if (exercise.key === 'progressive-muscle-relaxation') {
-      const zoneIdx = Math.floor(stepIndex / 2) % 6
-      const tensePhase: 'tense' | 'relax' =
-        noTensionMode || stepIndex % 2 === 1 ? 'relax' : 'tense'
+      const resolvedPhase: MusclePhase =
+        activeStep.cueTarget === 'full-release'
+          ? 'done'
+          : noTensionMode
+            ? 'release'
+            : musclePhase
+
       return (
         <MuscleRelaxationScene
-          zoneIndex={zoneIdx}
-          mode={tensePhase}
+          stepNumber={activeStep.stepNumber}
+          cueTarget={activeStep.cueTarget}
+          phase={resolvedPhase}
+          noTensionMode={noTensionMode}
           isPaused={isPaused}
         />
       )
@@ -256,15 +266,44 @@ export function GuidedExerciseRunner({
 
       {exercise.key === 'progressive-muscle-relaxation' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-line bg-cl/60 px-4 py-2.5 text-[0.9rem] text-ink">
-          <label className="inline-flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={noTensionMode}
-              onChange={(e) => setNoTensionMode(e.target.checked)}
-              className="h-4 w-4 accent-acc"
-            />
-            <span>Versión sin tensar (solo notar y soltar)</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={noTensionMode}
+                onChange={(e) => setNoTensionMode(e.target.checked)}
+                className="h-4 w-4 accent-acc"
+              />
+              <span>Versión sin tensar (solo notar y soltar)</span>
+            </label>
+
+            {!noTensionMode && activeStep.cueTarget !== 'full-release' && (
+              <div className="inline-flex rounded-full border border-line bg-cl p-0.5 text-[0.82rem]">
+                <button
+                  type="button"
+                  aria-pressed={musclePhase === 'tense'}
+                  onClick={() => setMusclePhase('tense')}
+                  className={[
+                    'rounded-full px-3 py-1 font-semibold cursor-pointer',
+                    musclePhase === 'tense' ? 'bg-acc text-acc-i' : 'text-ink',
+                  ].join(' ')}
+                >
+                  Tensar suave
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={musclePhase === 'release'}
+                  onClick={() => setMusclePhase('release')}
+                  className={[
+                    'rounded-full px-3 py-1 font-semibold cursor-pointer',
+                    musclePhase === 'release' ? 'bg-acc text-acc-i' : 'text-ink',
+                  ].join(' ')}
+                >
+                  Soltar
+                </button>
+              </div>
+            )}
+          </div>
 
           <CalmButton variant="ghost" onClick={handleSkipZone}>
             Omitir esta zona
