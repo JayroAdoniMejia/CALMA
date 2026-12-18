@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
-import { getExerciseDefinition } from '../../data/exercises'
+import {
+  getExerciseDefinition,
+  getNextStepBranchSteps,
+  NEXT_STEP_CLOSING_MESSAGE,
+  type ControlChoiceKey,
+} from '../../data/exercises'
 import type { ExerciseKey } from '../../types/anxiety'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
+import { SupportResourcesCard } from '../shared/SupportResourcesCard'
 import { GroundingScene } from '../animations/GroundingScene'
 import { CognitiveUnhookingScene } from '../animations/CognitiveUnhookingScene'
 import { RestructuringCardsStage } from '../animations/RestructuringCardsStage'
@@ -27,12 +33,22 @@ export function GuidedExerciseRunner({
   onStopOrFinishEarly,
 }: GuidedExerciseRunnerProps) {
   const exercise = getExerciseDefinition(exerciseKey)
+  const isNextStepFlow = exercise.key === 'cognitive-restructuring'
+
   const [stepIndex, setStepIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [reframeNotes, setReframeNotes] = useState<Record<number, string>>({})
   const [noTensionMode, setNoTensionMode] = useState(false)
   const [showPrayer, setShowPrayer] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+
+  // Estado exclusivo de sesión (sin localStorage ni red)
+  const [controlChoice, setControlChoice] = useState<ControlChoiceKey | null>(null)
+  const [selectedOptionsByStep, setSelectedOptionsByStep] = useState<Record<number, string>>({})
+  const [customInputsByStep, setCustomInputsByStep] = useState<Record<number, string>>({})
+
+  const helpTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   const hasSpeechSynthesis =
     typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -50,6 +66,10 @@ export function GuidedExerciseRunner({
     setReframeNotes({})
     setNoTensionMode(false)
     setShowPrayer(false)
+    setHelpOpen(false)
+    setControlChoice(null)
+    setSelectedOptionsByStep({})
+    setCustomInputsByStep({})
     stopNarration()
     return () => {
       stopNarration()
@@ -74,12 +94,17 @@ export function GuidedExerciseRunner({
     )
   }
 
-  const totalSteps = exercise.steps.length
-  const activeStep = exercise.steps[stepIndex] ?? exercise.steps[0]
+  const effectiveChoice: ControlChoiceKey = controlChoice ?? 'part-only'
+  const steps = isNextStepFlow
+    ? getNextStepBranchSteps(effectiveChoice)
+    : exercise.steps
+
+  const totalSteps = steps.length
+  const activeStep = steps[stepIndex] ?? steps[0]
   const isLastStep = stepIndex >= totalSteps - 1
 
   const minutesMatch = exercise.estimatedDurationLabel.match(/\d+/)
-  const minutesNumber = minutesMatch ? minutesMatch[0] : '2'
+  const minutesNumber = minutesMatch ? minutesMatch[0] : '4'
 
   const handleToggleNarration = () => {
     if (!hasSpeechSynthesis) return
@@ -104,10 +129,13 @@ export function GuidedExerciseRunner({
   }
 
   const handleNext = () => {
+    stopNarration()
+    if (isNextStepFlow && activeStep.stepNumber === 2 && controlChoice === null) {
+      setControlChoice('part-only')
+    }
     if (!isLastStep) {
       setStepIndex((prev) => prev + 1)
     } else {
-      stopNarration()
       onCompleteExercise()
     }
   }
@@ -146,7 +174,7 @@ export function GuidedExerciseRunner({
   const progressPercent = Math.round(((stepIndex + 1) / totalSteps) * 100)
   const primaryReference =
     exercise.references[0]?.citation ??
-    'OMS, Doing What Matters in Times of Stress (2020).'
+    'Adaptación de diseño inspirada en principios de TCC y aceptación (Papola et al., 2024; Chin et al., 2024; OMS, 2020). Pendiente de contrastar con las fuentes.'
 
   const renderStage = () => {
     if (exercise.key === 'cognitive-unhooking') {
@@ -162,6 +190,8 @@ export function GuidedExerciseRunner({
       return (
         <RestructuringCardsStage
           currentStepNumber={activeStep.stepNumber}
+          isPaused={isPaused}
+          isCompleted={isLastStep}
           notes={reframeNotes}
           onChangeNote={(num, val) =>
             setReframeNotes((prev) => ({ ...prev, [num]: val }))
@@ -204,6 +234,9 @@ export function GuidedExerciseRunner({
     )
   }
 
+  const selectedOption = selectedOptionsByStep[activeStep.stepNumber] ?? ''
+  const customInputValue = customInputsByStep[activeStep.stepNumber] ?? ''
+
   return (
     <CalmCard className="space-y-4">
       <p className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-mut">
@@ -242,7 +275,7 @@ export function GuidedExerciseRunner({
       <div className="min-h-[4.2rem] flex items-center py-1">
         <AnimatePresence mode="wait">
           <motion.p
-            key={`${exercise.key}-${activeStep.stepNumber}`}
+            key={`${exercise.key}-${effectiveChoice}-${activeStep.stepNumber}`}
             aria-live="polite"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -255,6 +288,96 @@ export function GuidedExerciseRunner({
           </motion.p>
         </AnimatePresence>
       </div>
+
+      {isNextStepFlow && (
+        <div className="space-y-3 rounded-[20px] border border-line bg-cl/65 p-4">
+          {activeStep.choiceButtons && (
+            <div className="flex flex-wrap gap-2">
+              {activeStep.choiceButtons.map((choice) => {
+                const isSelected = effectiveChoice === choice.key
+                return (
+                  <button
+                    key={choice.key}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setControlChoice(choice.key)}
+                    className={[
+                      'rounded-full px-4 py-2 text-[0.92rem] font-semibold border transition-colors cursor-pointer',
+                      isSelected
+                        ? 'bg-acc text-acc-i border-transparent'
+                        : 'bg-cl text-ink border-line hover:border-acc',
+                    ].join(' ')}
+                  >
+                    {choice.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {activeStep.options && (
+            <div className="flex flex-wrap gap-2">
+              {activeStep.options.map((option) => {
+                const isPicked = selectedOption === option
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={isPicked}
+                    onClick={() =>
+                      setSelectedOptionsByStep((prev) => ({
+                        ...prev,
+                        [activeStep.stepNumber]: isPicked ? '' : option,
+                      }))
+                    }
+                    className={[
+                      'rounded-full px-3.5 py-1.5 text-[0.88rem] border transition-colors cursor-pointer text-left',
+                      isPicked
+                        ? 'bg-acc text-acc-i border-transparent font-semibold'
+                        : 'bg-cl text-ink border-line hover:border-acc',
+                    ].join(' ')}
+                  >
+                    {option}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {activeStep.allowsCustomText && (
+            <div>
+              <label
+                htmlFor={`next-step-field-${activeStep.stepNumber}`}
+                className="sr-only"
+              >
+                {activeStep.customTextPlaceholder ?? 'Nota opcional'}
+              </label>
+              <input
+                id={`next-step-field-${activeStep.stepNumber}`}
+                type="text"
+                value={customInputValue}
+                onChange={(e) =>
+                  setCustomInputsByStep((prev) => ({
+                    ...prev,
+                    [activeStep.stepNumber]: e.target.value,
+                  }))
+                }
+                placeholder={
+                  activeStep.customTextPlaceholder ??
+                  'Escribir es opcional. Solo vive en esta sesión.'
+                }
+                className="w-full rounded-[14px] border border-line bg-cl px-3.5 py-2 text-[0.92rem] text-ink placeholder:text-mut"
+              />
+            </div>
+          )}
+
+          {(activeStep.stepClosingNote || isLastStep) && (
+            <p className="text-[0.95rem] font-semibold text-ink pt-1">
+              {activeStep.stepClosingNote ?? NEXT_STEP_CLOSING_MESSAGE}
+            </p>
+          )}
+        </div>
+      )}
 
       <div
         aria-hidden="true"
@@ -337,9 +460,30 @@ export function GuidedExerciseRunner({
         </CalmButton>
       </div>
 
+      {isNextStepFlow && (
+        <div className="flex justify-center pt-1">
+          <CalmButton
+            ref={helpTriggerRef}
+            variant="link"
+            onClick={() => {
+              stopNarration()
+              setHelpOpen(true)
+            }}
+          >
+            Esto me está pesando mucho
+          </CalmButton>
+        </div>
+      )}
+
       <p className="border-t border-line pt-3 text-[0.84rem] text-mut">
         Inspirado en: {primaryReference}
       </p>
+
+      <SupportResourcesCard
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        returnFocusTo={helpTriggerRef}
+      />
     </CalmCard>
   )
 }
