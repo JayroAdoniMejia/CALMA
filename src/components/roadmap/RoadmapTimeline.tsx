@@ -1,10 +1,12 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Check, Sparkles } from 'lucide-react'
+import { PinkTulipsScene } from '../animations/PinkTulipsScene'
 
 interface RoadmapTimelineProps {
   steps: Array<{
     id: string
     stationTitle: string
+    exerciseKey?: string
     estimatedMinutes?: number
     isOptional?: boolean
   }>
@@ -35,9 +37,16 @@ export function RoadmapTimeline({
   const currentStationNumber = isClosingSelected
     ? totalStations
     : Math.min(currentStepIndex + 1, steps.length)
+
+  const resolvedStationTitle =
+    activeStep?.exerciseKey === 'cognitive-restructuring' ||
+    activeStep?.stationTitle === 'Reestructuración cognitiva'
+      ? 'Encuentra tu siguiente paso'
+      : activeStep?.stationTitle ?? 'Ejercicio'
+
   const currentStationName = isClosingSelected
     ? 'Cierre de sesión'
-    : activeStep?.stationTitle ?? 'Ejercicio'
+    : resolvedStationTitle
 
   const remainingMinutes = steps
     .slice(currentStepIndex)
@@ -49,7 +58,7 @@ export function RoadmapTimeline({
   return (
     <section
       aria-label="Progreso del recorrido"
-      className="space-y-3 py-1"
+      className="space-y-4 py-1"
     >
       <div className="relative mx-auto max-w-160 px-4.75">
         <div
@@ -74,6 +83,11 @@ export function RoadmapTimeline({
             const isDone = completedStepIds.includes(step.id)
             const isCurrent = idx === currentStepIndex && !isClosingSelected
             const canSelect = isDone || idx <= currentStepIndex
+            const stepLabel =
+              step.exerciseKey === 'cognitive-restructuring' ||
+              step.stationTitle === 'Reestructuración cognitiva'
+                ? 'Encuentra tu siguiente paso'
+                : step.stationTitle
 
             return (
               <motion.button
@@ -81,7 +95,7 @@ export function RoadmapTimeline({
                 type="button"
                 disabled={!canSelect}
                 onClick={() => canSelect && onSelectStepIndex(idx)}
-                aria-label={`Estación ${idx + 1}: ${step.stationTitle}${isDone ? ', completada' : isCurrent ? ', activa' : ', pendiente'}`}
+                aria-label={`Estación ${idx + 1}: ${stepLabel}${isDone ? ', completada' : isCurrent ? ', activa' : ', pendiente'}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 animate={
                   isCurrent && !prefersReducedMotion
@@ -146,6 +160,10 @@ export function RoadmapTimeline({
           Quedan unos {minutesLabel} min · puedes terminar cuando quieras
         </p>
       </div>
+
+      {!isClosingSelected && (
+        <PinkTulipsScene stationIndex={currentStepIndex} className="mt-2" />
+      )}
     </section>
   )
 }

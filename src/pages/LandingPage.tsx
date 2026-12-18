@@ -18,7 +18,7 @@ export function LandingPage({ onStartJourney }: LandingPageProps) {
 
       <div className="text-center space-y-2 px-2">
         <h1 className="font-display text-[1.85rem] sm:text-[2.15rem] font-semibold leading-[1.2] text-[var(--ink)]">
-          No tienes que resolverlo todo ahora.
+          No tienes que resolverlo todo ahora cariño.
         </h1>
         <p className="text-[1rem] leading-[1.6] text-[var(--mut)] max-w-xl mx-auto">
           Tómate un momento. Vamos a encontrar juntos un camino hacia la calma.
@@ -27,7 +27,7 @@ export function LandingPage({ onStartJourney }: LandingPageProps) {
 
       <CalmCard className="space-y-5">
         <h2 className="font-display text-[1.15rem] font-semibold text-center text-[var(--ink)]">
-          ¿Qué nivel de ansiedad estás sintiendo ahora?
+          ¿Qué nivel de ansiedad estás sintiendo ahora mi amor?
         </h2>
 
         <AnxietyScale
