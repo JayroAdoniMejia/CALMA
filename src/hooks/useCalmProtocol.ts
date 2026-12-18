@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getProtocolById } from '../data/protocols'
 import {
   advanceToNextStep,
@@ -14,10 +14,78 @@ import {
 import { computeSessionSummary } from '../engine/progressCalculator'
 import type { AnxietyScore, CalmSessionState, ExerciseKey } from '../types/anxiety'
 
+const NEXT_STEP_LABEL = 'Encuentra tu siguiente paso'
+
+function resolveExerciseLabel(
+  exerciseKey: ExerciseKey | undefined,
+  fallbackLabel: string,
+): string {
+  if (exerciseKey === 'cognitive-restructuring') {
+    return NEXT_STEP_LABEL
+  }
+  return fallbackLabel
+}
+
+function parseTimestampMs(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value
+  }
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value)
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed
+    }
+  }
+  if (value instanceof Date) {
+    const ms = value.getTime()
+    if (Number.isFinite(ms) && ms > 0) {
+      return ms
+    }
+  }
+  return null
+}
+
+function getOptionalElapsedSeconds(metrics: unknown): number | null {
+  if (!metrics || typeof metrics !== 'object') return null
+  const record = metrics as Record<string, unknown>
+  if (typeof record.elapsedSeconds === 'number' && Number.isFinite(record.elapsedSeconds)) {
+    return record.elapsedSeconds
+  }
+  if (typeof record.durationSeconds === 'number' && Number.isFinite(record.durationSeconds)) {
+    return record.durationSeconds
+  }
+  return null
+}
+
 export function useCalmProtocol() {
   const [session, setSession] = useState<CalmSessionState>(() =>
     createInitialSessionState(),
   )
+
+  // Respaldo exclusivo en memoria de sesión (sin localStorage ni red)
+  const sessionStartMsRef = useRef<number | null>(null)
+  const [completedExercisesLog, setCompletedExercisesLog] = useState<string[]>([])
+  const [stepTitlesById, setStepTitlesById] = useState<Record<string, string>>({})
+  const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now())
+
+  useEffect(() => {
+    const parsedStart = parseTimestampMs(session.startedAt)
+    if (parsedStart !== null && sessionStartMsRef.current === null) {
+      sessionStartMsRef.current = parsedStart
+    }
+  }, [session.startedAt])
+
+  useEffect(() => {
+    const hasStarted = sessionStartMsRef.current !== null || session.startedAt !== null
+    const isFinished = session.finishedAt !== null
+    if (!hasStarted || isFinished) return
+
+    const timer = window.setInterval(() => {
+      setNowTickMs(Date.now())
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [session.startedAt, session.finishedAt])
 
   const activeProtocol = useMemo(
     () => (session.activeProtocolId ? getProtocolById(session.activeProtocolId) : null),
@@ -29,29 +97,85 @@ export function useCalmProtocol() {
     [session.steps, session.currentStepIndex],
   )
 
-  const summary = useMemo(
-    () =>
-      computeSessionSummary({
-        initialScore: session.initialScore,
-        currentScore: session.currentScore,
-        measurements: session.measurements,
-        completedStepIds: session.completedStepIds,
-        skippedStepIds: session.skippedStepIds,
-        techniqueLabels: session.steps
-          .filter((s) => session.completedStepIds.includes(s.id))
-          .map((s) => s.shortLabel),
-        startedAt: session.startedAt,
-        finishedAt: session.finishedAt,
-      }),
-    [session],
-  )
+  const mergedTechniqueLabels = useMemo(() => {
+    const fromSessionSteps = session.steps
+      .filter((s) => session.completedStepIds.includes(s.id))
+      .map((s) => resolveExerciseLabel(s.exerciseKey, s.shortLabel))
+
+    const fromMap = session.completedStepIds
+      .map((id) => stepTitlesById[id])
+      .filter((label): label is string => Boolean(label))
+
+    return Array.from(
+      new Set([...completedExercisesLog, ...fromMap, ...fromSessionSteps].filter(Boolean)),
+    )
+  }, [session.steps, session.completedStepIds, completedExercisesLog, stepTitlesById])
+
+  const summary = useMemo(() => {
+    const startMs = parseTimestampMs(session.startedAt) ?? sessionStartMsRef.current
+    const finishMs = parseTimestampMs(session.finishedAt)
+    const computedElapsedSec =
+      startMs !== null
+        ? Math.max(0, Math.floor(((finishMs ?? nowTickMs) - startMs) / 1000))
+        : 0
+
+    const baseSummary = computeSessionSummary({
+      initialScore: session.initialScore,
+      currentScore: session.currentScore,
+      measurements: session.measurements,
+      completedStepIds: session.completedStepIds,
+      skippedStepIds: session.skippedStepIds,
+      techniqueLabels: mergedTechniqueLabels,
+      startedAt: session.startedAt,
+      finishedAt: session.finishedAt,
+    })
+
+    const metricsElapsed = getOptionalElapsedSeconds(baseSummary)
+    const resolvedElapsedSec =
+      metricsElapsed !== null && metricsElapsed > 0
+        ? metricsElapsed
+        : computedElapsedSec
+
+    return {
+      ...baseSummary,
+      elapsedSeconds: resolvedElapsedSec,
+      startedAtMs: startMs,
+      completedExercises: mergedTechniqueLabels,
+      completedStepIds: session.completedStepIds,
+      stepTitlesById,
+    }
+  }, [
+    session.initialScore,
+    session.currentScore,
+    session.measurements,
+    session.completedStepIds,
+    session.skippedStepIds,
+    session.startedAt,
+    session.finishedAt,
+    mergedTechniqueLabels,
+    stepTitlesById,
+    nowTickMs,
+  ])
 
   const startWithScore = useCallback((score: AnxietyScore) => {
+    const startedNow = Date.now()
+    sessionStartMsRef.current = startedNow
+    setNowTickMs(startedNow)
+    setCompletedExercisesLog([])
+    setStepTitlesById({})
     setSession(startProtocolSession(score))
   }, [])
 
   const openReassessment = useCallback(() => {
-    setSession((prev) => completeCurrentStepAndRequestReassessment(prev))
+    setSession((prev) => {
+      const active = prev.steps[prev.currentStepIndex]
+      if (active) {
+        const label = resolveExerciseLabel(active.exerciseKey, active.shortLabel)
+        setCompletedExercisesLog((log) => (log.includes(label) ? log : [...log, label]))
+        setStepTitlesById((map) => ({ ...map, [active.id]: label }))
+      }
+      return completeCurrentStepAndRequestReassessment(prev)
+    })
   }, [])
 
   const submitReassessment = useCallback((newScore: AnxietyScore) => {
@@ -63,6 +187,7 @@ export function useCalmProtocol() {
   }, [])
 
   const goNextStep = useCallback(() => {
+    setNowTickMs(Date.now())
     setSession((prev) => advanceToNextStep(prev))
   }, [])
 
@@ -75,10 +200,15 @@ export function useCalmProtocol() {
   }, [])
 
   const finishEarly = useCallback(() => {
+    setNowTickMs(Date.now())
     setSession((prev) => finishSessionEarly(prev))
   }, [])
 
   const resetSession = useCallback(() => {
+    sessionStartMsRef.current = null
+    setCompletedExercisesLog([])
+    setStepTitlesById({})
+    setNowTickMs(Date.now())
     setSession(createInitialSessionState())
   }, [])
 

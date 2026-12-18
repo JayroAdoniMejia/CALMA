@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
 import {
   Line,
@@ -18,13 +18,18 @@ interface MeasurementItem {
   label?: string
 }
 
+interface SessionSummaryData {
+  initialScore?: number | null
+  finalScore?: number | null
+  elapsedSeconds?: number
+  startedAtMs?: number | null
+  completedExercises?: string[]
+  completedStepIds?: string[]
+  stepTitlesById?: Record<string, string>
+}
+
 interface SessionSummaryProps {
-  summary: {
-    initialScore?: number | null
-    finalScore?: number | null
-    elapsedSeconds?: number
-    completedExercises?: string[]
-  } | null
+  summary: SessionSummaryData | null
   measurements: MeasurementItem[]
   onStartNewAssessment: () => void
   onReturnHome: () => void
@@ -44,7 +49,21 @@ export function SessionSummary({
   onStartNewAssessment,
 }: SessionSummaryProps) {
   const [helpOpen, setHelpOpen] = useState(false)
+  const [fallbackElapsedSec, setFallbackElapsedSec] = useState(0)
   const helpBtnRef = useRef<HTMLButtonElement | null>(null)
+
+  const mountTimeRef = useRef<number>(Date.now())
+
+  useEffect(() => {
+    const startMs = summary?.startedAtMs ?? mountTimeRef.current
+    const updateElapsed = () => {
+      const diffSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000))
+      setFallbackElapsedSec(diffSec)
+    }
+    updateElapsed()
+    const id = window.setInterval(updateElapsed, 1000)
+    return () => window.clearInterval(id)
+  }, [summary?.startedAtMs])
 
   const initialVal =
     summary?.initialScore ?? (measurements[0]?.score ?? 0)
@@ -65,13 +84,26 @@ export function SessionSummary({
         ? `Subió ${delta} punto(s)`
         : 'Sin cambios'
 
-  const totalSec = Math.max(0, Math.floor(summary?.elapsedSeconds ?? 0))
+  const rawElapsed = Math.floor(summary?.elapsedSeconds ?? 0)
+  const totalSec = rawElapsed > 0 ? rawElapsed : fallbackElapsedSec
   const mins = Math.floor(totalSec / 60)
   const secs = totalSec % 60
 
-  const uniqueExercises = Array.from(
-    new Set((summary?.completedExercises ?? []).filter(Boolean)),
-  )
+  const uniqueExercises = useMemo(() => {
+    const direct = (summary?.completedExercises ?? []).filter(Boolean)
+    if (direct.length > 0) {
+      return Array.from(new Set(direct))
+    }
+    const fromIds = (summary?.completedStepIds ?? [])
+      .map((id) => summary?.stepTitlesById?.[id] ?? id)
+      .filter(Boolean)
+    return Array.from(new Set(fromIds))
+  }, [
+    summary?.completedExercises,
+    summary?.completedStepIds,
+    summary?.stepTitlesById,
+  ])
+
   const exercisesText =
     uniqueExercises.length > 0 ? uniqueExercises.join(', ') : 'ninguno'
 
@@ -101,9 +133,16 @@ export function SessionSummary({
           Resumen de tu sesión
         </h2>
 
-        <div className="h-36 w-full" role="img" aria-label="Evolución de tus valoraciones de ansiedad de 0 a 10">
+        <div
+          className="h-36 w-full"
+          role="img"
+          aria-label="Evolución de tus valoraciones de ansiedad de 0 a 10"
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 12, bottom: 10, left: 12 }}>
+            <LineChart
+              data={chartData}
+              margin={{ top: 10, right: 12, bottom: 10, left: 12 }}
+            >
               <YAxis domain={[0, 10]} hide />
               <ReferenceLine y={0} stroke="var(--line)" strokeDasharray="2 2" />
               <Tooltip
@@ -134,7 +173,8 @@ export function SessionSummary({
         </div>
 
         <p className="text-[0.95rem] text-ink">
-          Ansiedad inicial: {initialVal}/10 · Última medición: {lastVal}/10 · {changeText}
+          Ansiedad inicial: {initialVal}/10 · Última medición: {lastVal}/10 ·{' '}
+          {changeText}
         </p>
 
         <p className="text-[0.95rem] text-ink">
@@ -142,7 +182,7 @@ export function SessionSummary({
         </p>
 
         <p className="text-[0.95rem] text-ink">
-          Ejercicios realizados: {exercisesText}
+          Ejercicios realizados: {exercisesText} ({uniqueExercises.length})
         </p>
 
         <p className="text-[0.84rem] text-mut">
