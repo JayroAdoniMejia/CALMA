@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { AnxietyScore } from '../../types/anxiety'
 
+const SCALE_VALUES: readonly AnxietyScore[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
 interface AnxietyScaleProps {
   value: AnxietyScore
   onChange: (value: AnxietyScore) => void
@@ -92,7 +94,7 @@ export function AnxietyScale({
         </p>
       </div>
 
-      <div className="w-full max-w-md space-y-2 pt-1">
+      <div className="w-full max-w-md space-y-2.5 pt-1">
         <label htmlFor={sliderId} className="sr-only">
           {questionText}
         </label>
@@ -115,10 +117,31 @@ export function AnxietyScale({
           className="h-3 w-full cursor-pointer appearance-none rounded-full border border-line [&::-webkit-slider-thumb]:h-8.5 [&::-webkit-slider-thumb]:w-8.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-acc [&::-webkit-slider-thumb]:bg-cl [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-8.5 [&::-moz-range-thumb]:w-8.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-acc [&::-moz-range-thumb]:bg-cl"
         />
 
-        <div className="flex items-center justify-between text-[0.82rem] font-semibold text-mut px-0.5">
-          <span>0</span>
-          <span>5</span>
-          <span>10</span>
+        <div
+          role="group"
+          aria-label="Seleccionar valor exacto de 0 a 10"
+          className="grid grid-cols-11 gap-1 pt-0.5"
+        >
+          {SCALE_VALUES.map((num) => {
+            const isSelected = value === num
+            return (
+              <button
+                key={num}
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={`${num} de 10`}
+                onClick={() => onChange(num)}
+                className={[
+                  'min-h-8 rounded-[10px] border text-[0.8rem] font-semibold tabular-nums transition-colors cursor-pointer focus:outline-none focus-visible:outline-[3px] focus-visible:outline-acc',
+                  isSelected
+                    ? 'border-transparent bg-acc text-acc-i'
+                    : 'border-line bg-cl text-mut hover:border-acc hover:text-ink',
+                ].join(' ')}
+              >
+                {num}
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

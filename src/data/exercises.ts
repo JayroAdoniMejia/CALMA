@@ -67,7 +67,7 @@ export interface GuidedExerciseDefinition {
 export const NEXT_STEP_TITLE = 'Encuentra tu siguiente paso'
 
 export const NEXT_STEP_OBJECTIVE =
-  'Reconocer lo que pesa, ver qué está en tus manos y llevarte una frase y un paso que te acompañen.'
+  'Elige lo que más se parezca a tu momento, mira qué está en tus manos y llévate una frase y un paso.'
 
 export const NEXT_STEP_CLOSING_MESSAGE =
   'Llevas contigo una frase y un paso. Eso ya es avanzar.'
@@ -109,7 +109,7 @@ export const NEXT_STEP_OPTIONS_STEP_4 = [
 export const NEXT_STEP_OPTIONS_STEP_5 = [
   'Es difícil, y puedo dar un paso a la vez.',
   'No tengo que resolverlo hoy.',
-  'No estoy solo/a; puedo pedir ayuda.',
+  'No estoy sola; puedo pedir ayuda.',
   'Ya he salido adelante antes, y puedo apoyarme en eso.',
 ] as const
 
@@ -123,25 +123,21 @@ export function getNextStepBranchSteps(
         stepNumber: 3,
         title: 'Cómo acompañarte hoy',
         instruction:
-          'No lo elegiste y no puedes cambiarlo hoy. Lo que sí puedes decidir es cómo te acompañas mientras tanto. ¿Qué te ayudaría esta noche?',
-        visualCue: 'Elige o escribe un gesto amable para esta noche.',
+          'Elige un gesto para esta noche y pulsa Siguiente.',
+        visualCue: 'Selección rápida para acompañarte.',
         cueTarget: 'thought-alternatives',
         options: [...NEXT_STEP_OPTIONS_STEP_3B],
-        allowsCustomText: true,
-        customTextPlaceholder:
-          'Escribe algo que te acompañe esta noche (opcional)...',
+        allowsCustomText: false,
       }
     : {
         stepNumber: 3,
         title: 'Un paso pequeño',
         instruction:
-          'Elige un paso pequeño, de diez minutos o menos, que sí está en tus manos. ¿Quién podría acompañarte o ayudarte con eso?',
-        visualCue: 'Elige o escribe un paso breve y alcanzable.',
+          'Elige un paso breve (10 min o menos) y pulsa Siguiente.',
+        visualCue: 'Selección rápida y alcanzable.',
         cueTarget: 'thought-alternatives',
         options: [...NEXT_STEP_OPTIONS_STEP_3A],
-        allowsCustomText: true,
-        customTextPlaceholder:
-          'Escribe un paso pequeño o quién puede acompañarte (opcional)...',
+        allowsCustomText: false,
       }
 
   return [
@@ -149,17 +145,16 @@ export function getNextStepBranchSteps(
       stepNumber: 1,
       title: 'Ponle nombre a lo que pesa',
       instruction:
-        'Tiene sentido que esto te pese. Si quieres, ponle nombre a lo que te preocupa. Puede ser una frase corta, o puedes solo pensarlo.',
-      visualCue: 'Elige una opción o escribe una frase breve si lo deseas.',
+        'Toca lo que más se parezca a lo que sientes ahora o pasa directo.',
+      visualCue: 'Elige una opción con un toque.',
       cueTarget: 'thought-identify',
       options: [...NEXT_STEP_OPTIONS_STEP_1],
-      allowsCustomText: true,
-      customTextPlaceholder: 'Ponle nombre a lo que pesa (opcional)...',
+      allowsCustomText: false,
     },
     {
       stepNumber: 2,
       title: '¿Cuánto depende de ti?',
-      instruction: 'Sin juzgar: ¿qué tanto está en tus manos?',
+      instruction: 'Elige una opción y avanza al siguiente paso.',
       visualCue: 'Elige cómo sientes hoy este tema.',
       cueTarget: 'thought-evidence',
       choiceButtons: NEXT_STEP_CHOICES_STEP_2,
@@ -169,22 +164,20 @@ export function getNextStepBranchSteps(
       stepNumber: 4,
       title: 'Lo que ya has logrado',
       instruction:
-        'Piensa en algo difícil que ya has atravesado. ¿Qué te ayudó entonces? Esa fuerza sigue contigo.',
-      visualCue: 'Recuerda un recurso o apoyo que ya te sostuvo.',
+        'Elige algo que ya te haya ayudado antes (opcional).',
+      visualCue: 'Un apoyo conocido.',
       cueTarget: 'compassion-humanity',
       options: [...NEXT_STEP_OPTIONS_STEP_4],
-      allowsCustomText: true,
-      customTextPlaceholder: 'Escribe qué te ayudó antes (opcional)...',
+      allowsCustomText: false,
     },
     {
       stepNumber: 5,
       title: 'Tu frase de apoyo',
-      instruction: 'Elige o escribe una frase que te acompañe ahora.',
-      visualCue: 'Elige una frase o escribe la tuya propia.',
+      instruction: 'Elige una frase y pulsa Terminé para cerrar.',
+      visualCue: 'Cierre breve de sesión.',
       cueTarget: 'thought-balanced',
       options: [...NEXT_STEP_OPTIONS_STEP_5],
-      allowsCustomText: true,
-      customTextPlaceholder: 'Escribe tu propia frase de apoyo (opcional)...',
+      allowsCustomText: false,
       stepClosingNote: NEXT_STEP_CLOSING_MESSAGE,
     },
   ]
@@ -308,8 +301,8 @@ const COGNITIVE_RESTRUCTURING_EXERCISE: GuidedExerciseDefinition = {
   title: NEXT_STEP_TITLE,
   objective: NEXT_STEP_OBJECTIVE,
   briefExplanation:
-    'Un recorrido cálido y opcional para nombrar lo que pesa, distinguir qué está en tus manos, recordar lo que te sostiene y llevarte una frase y un paso. Todo queda solo en esta sesión.',
-  estimatedDurationLabel: 'Duración aproximada: 4 minutos',
+    'Un recorrido rápido y sin escritura obligatoria para elegir lo que pesa, ver qué está en tus manos y llevarte una frase y un paso. Todo queda solo en esta sesión.',
+  estimatedDurationLabel: 'Duración aproximada: 3–4 minutos',
   narration:
     'Tiene sentido que esto te pese. Vamos paso a paso, sin exigencias y a tu ritmo.',
   steps: getNextStepBranchSteps('part-only'),
