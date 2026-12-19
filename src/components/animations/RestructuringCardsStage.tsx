@@ -35,8 +35,6 @@ export function RestructuringCardsStage({
   currentStepNumber,
   isPaused = false,
   isCompleted = false,
-  notes,
-  onChangeNote,
 }: RestructuringCardsStageProps) {
   const prefersReducedMotion = useReducedMotion()
   const activeCardIdx = getCardIndexForStep(currentStepNumber)
@@ -115,7 +113,7 @@ export function RestructuringCardsStage({
       </div>
 
       {/* Brote SVG original que crece paso a paso y se ilumina al cerrar */}
-      <div className="flex justify-center pt-1">
+      <div className="flex justify-center pt-1 pb-0.5">
         <svg
           viewBox="0 0 220 120"
           role="img"
@@ -183,25 +181,6 @@ export function RestructuringCardsStage({
           </motion.g>
         </svg>
       </div>
-
-      {onChangeNote && (
-        <div className="px-1 pb-1">
-          <label
-            htmlFor={`hope-card-note-${activeCardIdx + 1}`}
-            className="sr-only"
-          >
-            Nota opcional para {HOPE_CARDS[activeCardIdx]}
-          </label>
-          <textarea
-            id={`hope-card-note-${activeCardIdx + 1}`}
-            rows={2}
-            value={notes?.[activeCardIdx + 1] ?? ''}
-            onChange={(e) => onChangeNote(activeCardIdx + 1, e.target.value)}
-            placeholder="Escribir es opcional. Lo que escribas solo acompaña esta sesión."
-            className="w-full rounded-[16px] border border-line bg-cl px-3.5 py-2.5 text-[0.92rem] text-ink placeholder:text-mut focus:outline-none focus-visible:outline-[3px] focus-visible:outline-acc"
-          />
-        </div>
-      )}
     </div>
   )
 }

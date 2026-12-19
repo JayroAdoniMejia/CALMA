@@ -41,7 +41,6 @@ export function GuidedExerciseRunner({
   const [stepIndex, setStepIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
-  const [reframeNotes, setReframeNotes] = useState<Record<number, string>>({})
   const [noTensionMode, setNoTensionMode] = useState(false)
   const [musclePhase, setMusclePhase] = useState<MusclePhase>('tense')
   const [showPrayer, setShowPrayer] = useState(false)
@@ -50,7 +49,6 @@ export function GuidedExerciseRunner({
   // Estado exclusivo de sesión (sin localStorage ni red)
   const [controlChoice, setControlChoice] = useState<ControlChoiceKey | null>(null)
   const [selectedOptionsByStep, setSelectedOptionsByStep] = useState<Record<number, string>>({})
-  const [customInputsByStep, setCustomInputsByStep] = useState<Record<number, string>>({})
 
   const helpTriggerRef = useRef<HTMLButtonElement | null>(null)
 
@@ -67,14 +65,12 @@ export function GuidedExerciseRunner({
   useEffect(() => {
     setStepIndex(0)
     setIsPaused(false)
-    setReframeNotes({})
     setNoTensionMode(false)
     setMusclePhase('tense')
     setShowPrayer(false)
     setHelpOpen(false)
     setControlChoice(null)
     setSelectedOptionsByStep({})
-    setCustomInputsByStep({})
     stopNarration()
     return () => {
       stopNarration()
@@ -196,10 +192,6 @@ export function GuidedExerciseRunner({
           currentStepNumber={activeStep.stepNumber}
           isPaused={isPaused}
           isCompleted={isLastStep}
-          notes={reframeNotes}
-          onChangeNote={(num, val) =>
-            setReframeNotes((prev) => ({ ...prev, [num]: val }))
-          }
         />
       )
     }
@@ -245,7 +237,52 @@ export function GuidedExerciseRunner({
   }
 
   const selectedOption = selectedOptionsByStep[activeStep.stepNumber] ?? ''
-  const customInputValue = customInputsByStep[activeStep.stepNumber] ?? ''
+  const pickedStep = selectedOptionsByStep[3]
+  const pickedPhrase = selectedOptionsByStep[5]
+
+  const navigationRow = (
+    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <CalmButton
+          variant="ghost"
+          onClick={handleBack}
+          disabled={stepIndex === 0}
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Atrás</span>
+        </CalmButton>
+
+        <CalmButton
+          variant="ghost"
+          onClick={handleTogglePause}
+          aria-pressed={isPaused}
+        >
+          {isPaused ? (
+            <>
+              <Play className="h-4 w-4" aria-hidden="true" />
+              <span>Reanudar</span>
+            </>
+          ) : (
+            <>
+              <Pause className="h-4 w-4" aria-hidden="true" />
+              <span>Pausar</span>
+            </>
+          )}
+        </CalmButton>
+      </div>
+
+      <CalmButton variant="primary" onClick={handleNext}>
+        {isLastStep ? (
+          <span>Terminé</span>
+        ) : (
+          <>
+            <span>Siguiente</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </>
+        )}
+      </CalmButton>
+    </div>
+  )
 
   return (
     <CalmCard className="space-y-4">
@@ -311,7 +348,7 @@ export function GuidedExerciseRunner({
         </div>
       )}
 
-      <div className="min-h-[4.2rem] flex items-center py-1">
+      <div className="min-h-[3.6rem] flex items-center py-0.5">
         <AnimatePresence mode="wait">
           <motion.p
             key={`${exercise.key}-${effectiveChoice}-${activeStep.stepNumber}`}
@@ -321,7 +358,7 @@ export function GuidedExerciseRunner({
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.5, ease: 'easeInOut' }}
             style={{ fontWeight: 400 }}
-            className="font-display text-[1.3rem] leading-[1.5] text-ink"
+            className="font-display text-[1.25rem] leading-[1.48] text-ink"
           >
             {activeStep.instruction}
           </motion.p>
@@ -329,7 +366,7 @@ export function GuidedExerciseRunner({
       </div>
 
       {isNextStepFlow && (
-        <div className="space-y-3 rounded-[20px] border border-line bg-cl/65 p-4">
+        <div className="space-y-3.5 rounded-[20px] border border-line bg-cl/65 p-4">
           {activeStep.choiceButtons && (
             <div className="flex flex-wrap gap-2">
               {activeStep.choiceButtons.map((choice) => {
@@ -370,7 +407,7 @@ export function GuidedExerciseRunner({
                       }))
                     }
                     className={[
-                      'rounded-full px-3.5 py-1.5 text-[0.88rem] border transition-colors cursor-pointer text-left',
+                      'rounded-full px-3.5 py-2 text-[0.9rem] border transition-colors cursor-pointer text-left',
                       isPicked
                         ? 'bg-acc text-acc-i border-transparent font-semibold'
                         : 'bg-cl text-ink border-line hover:border-acc',
@@ -383,38 +420,22 @@ export function GuidedExerciseRunner({
             </div>
           )}
 
-          {activeStep.allowsCustomText && (
-            <div>
-              <label
-                htmlFor={`next-step-field-${activeStep.stepNumber}`}
-                className="sr-only"
-              >
-                {activeStep.customTextPlaceholder ?? 'Nota opcional'}
-              </label>
-              <input
-                id={`next-step-field-${activeStep.stepNumber}`}
-                type="text"
-                value={customInputValue}
-                onChange={(e) =>
-                  setCustomInputsByStep((prev) => ({
-                    ...prev,
-                    [activeStep.stepNumber]: e.target.value,
-                  }))
-                }
-                placeholder={
-                  activeStep.customTextPlaceholder ??
-                  'Escribir es opcional. Solo vive en esta sesión.'
-                }
-                className="w-full rounded-[14px] border border-line bg-cl px-3.5 py-2 text-[0.92rem] text-ink placeholder:text-mut"
-              />
+          {(activeStep.stepClosingNote || isLastStep) && (
+            <div className="space-y-1 pt-1 text-[0.92rem] text-ink">
+              <p className="font-semibold">
+                {activeStep.stepClosingNote ?? NEXT_STEP_CLOSING_MESSAGE}
+              </p>
+              {(pickedStep || pickedPhrase) && (
+                <p className="text-mut">
+                  {pickedStep ? `Tu paso: ${pickedStep}` : ''}
+                  {pickedStep && pickedPhrase ? ' · ' : ''}
+                  {pickedPhrase ? `Tu frase: «${pickedPhrase}»` : ''}
+                </p>
+              )}
             </div>
           )}
 
-          {(activeStep.stepClosingNote || isLastStep) && (
-            <p className="text-[0.95rem] font-semibold text-ink pt-1">
-              {activeStep.stepClosingNote ?? NEXT_STEP_CLOSING_MESSAGE}
-            </p>
-          )}
+          {navigationRow}
         </div>
       )}
 
@@ -431,47 +452,7 @@ export function GuidedExerciseRunner({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <CalmButton
-            variant="ghost"
-            onClick={handleBack}
-            disabled={stepIndex === 0}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Atrás</span>
-          </CalmButton>
-
-          <CalmButton
-            variant="ghost"
-            onClick={handleTogglePause}
-            aria-pressed={isPaused}
-          >
-            {isPaused ? (
-              <>
-                <Play className="h-4 w-4" aria-hidden="true" />
-                <span>Reanudar</span>
-              </>
-            ) : (
-              <>
-                <Pause className="h-4 w-4" aria-hidden="true" />
-                <span>Pausar</span>
-              </>
-            )}
-          </CalmButton>
-        </div>
-
-        <CalmButton variant="primary" onClick={handleNext}>
-          {isLastStep ? (
-            <span>Terminé</span>
-          ) : (
-            <>
-              <span>Siguiente</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </>
-          )}
-        </CalmButton>
-      </div>
+      {!isNextStepFlow && navigationRow}
 
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1">
         <CalmButton
