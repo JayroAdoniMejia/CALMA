@@ -439,6 +439,55 @@ const REGULATED_BREATHING_EXERCISE: GuidedExerciseDefinition = {
   ],
 }
 
+const HYDRATION_BREATH_EXERCISE: GuidedExerciseDefinition = {
+  key: 'hydration-breath',
+  title: 'Agua y respiración suave',
+  objective:
+    'Hacer una pausa física breve con sorbos de agua y respiración cómoda.',
+  briefExplanation:
+    'Combinamos un par de sorbos tranquilos de agua con una respiración sin forzar, para bajar el ritmo antes de pasar a autocompasión.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration:
+    'Si tienes agua cerca, toma un sorbo pequeño. Respira a tu ritmo, sin forzar.',
+  comfortNotice:
+    'Aviso de comodidad: toma sorbos pequeños y respira sin forzar. Si sientes mareo o incomodidad, detente o vuelve a tu ritmo natural.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Un sorbo de agua',
+      instruction:
+        'Si tienes agua a la mano, toma un sorbo pequeño y nota su temperatura al pasar. Si no tienes agua, apoya ambas manos sobre una superficie fresca o tibia.',
+      visualCue: 'Pausa sensorial breve y sin prisa.',
+      cueTarget: 'touch',
+    },
+    {
+      stepNumber: 2,
+      title: 'Exhalación un poco más larga',
+      instruction:
+        'Inhala de forma natural y exhala despacio, dejando caer un poco el peso de los hombros.',
+      visualCue: 'Acompaña el ritmo del círculo central.',
+      cueTarget: 'breath-exhale',
+    },
+    {
+      stepNumber: 3,
+      title: 'Segundo sorbo y cierre',
+      instruction:
+        'Haz otro sorbo suave si te apetece y quédate un instante con tu respiración tranquila antes de pasar a autocompasión.',
+      visualCue: 'Ritmo suave antes del cierre.',
+      cueTarget: 'breath-natural',
+    },
+  ],
+  closingMessage:
+    'Esa pequeña pausa de agua y aire ya cuenta. Pasamos a autocompasión a tu ritmo.',
+  limitationsNote:
+    'Herramienta breve de autorregulación y anclaje sensorial. No sustituye atención médica ni psicológica.',
+  references: [
+    SCIENTIFIC_REFERENCES.bentleyEtAl2023,
+    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+    SCIENTIFIC_REFERENCES.chinEtAl2024,
+  ],
+}
+
 const SELF_COMPASSION_EXERCISE: GuidedExerciseDefinition = {
   key: 'self-compassion',
   title: 'Autocompasión',
@@ -502,6 +551,9 @@ export function getExerciseDefinition(key: ExerciseKey): GuidedExerciseDefinitio
   if (key === 'regulated-breathing') {
     return REGULATED_BREATHING_EXERCISE
   }
+  if (key === 'hydration-breath') {
+    return HYDRATION_BREATH_EXERCISE
+  }
   if (key === 'self-compassion') {
     return SELF_COMPASSION_EXERCISE
   }
@@ -556,6 +608,12 @@ export function getExerciseDefinition(key: ExerciseKey): GuidedExerciseDefinitio
       title: 'Respiración regulada',
       objective: 'Facilitar una respiración cómoda y tranquila.',
       duration: 'Duración aproximada: 3–5 minutos',
+    },
+    'hydration-breath': {
+      title: 'Agua y respiración suave',
+      objective:
+        'Hacer una pausa física breve con sorbos de agua y respiración cómoda.',
+      duration: 'Duración aproximada: 2 minutos',
     },
     'self-compassion': {
       title: 'Autocompasión',
