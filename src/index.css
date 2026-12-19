@@ -19,8 +19,15 @@
   --font-sans: 'Nunito Variable', 'Nunito', system-ui, -apple-system, sans-serif;
 
   color-scheme: light;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:root:not([data-theme="light"]) {
+  --_dark-active: 1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -91,6 +98,7 @@ body {
     radial-gradient(60rem 36rem at 8% -8%, color-mix(in srgb, var(--blue) 55%, transparent), transparent 62%),
     radial-gradient(48rem 36rem at 100% 12%, color-mix(in srgb, var(--lav) 55%, transparent), transparent 58%);
   background-attachment: fixed;
+  padding-bottom: env(safe-area-inset-bottom);
   overflow-x: clip;
 }
 

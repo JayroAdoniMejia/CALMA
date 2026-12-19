@@ -17,6 +17,44 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='44' cy='18' r='10' fill='%23f2d3b3'/%3E%3Cpath d='M0 44c14-10 28-8 42 2s14 4 22-4v22H0z' fill='%23b9d0e6'/%3E%3Cpath d='M0 52c18-8 32-4 46 3s12 2 18-3v12H0z' fill='%23a9c3aa'/%3E%3C/svg%3E"
     />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('calma-theme-preference');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme =
+            pref === 'dark' || pref === 'light'
+              ? pref
+              : pref === 'system' && prefersDark
+                ? 'dark'
+                : 'light';
+
+          var root = document.documentElement;
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute(
+              'content',
+              theme === 'dark' ? '#141920' : '#87A89A',
+            );
+          }
+
+          var iosBarMeta = document.querySelector(
+            'meta[name="apple-mobile-web-app-status-bar-style"]',
+          );
+          if (iosBarMeta) {
+            iosBarMeta.setAttribute(
+              'content',
+              theme === 'dark' ? 'black-translucent' : 'default',
+            );
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
