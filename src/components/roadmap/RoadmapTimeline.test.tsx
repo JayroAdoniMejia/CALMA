@@ -14,6 +14,7 @@ describe('CALMA - Fase 5 Roadmap animado', () => {
         skippedStepIds={[]}
         protocolTitle={protocol.title}
         protocolObjective={protocol.objective}
+        onSelectStepIndex={vi.fn()}
       />,
     )
 

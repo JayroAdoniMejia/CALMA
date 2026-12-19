@@ -41,26 +41,13 @@ describe('CALMA - Fase 7 Evaluación posterior y adaptación', () => {
       <PostStepReassessment
         initialScore={6}
         currentScore={8}
-        latestMeasurement={{
-          stepId: 'p57-1',
-          stepTitle: 'Regresa al presente',
-          score: 8,
-          previousScore: 6,
-          deltaFromPrevious: 2,
-          deltaFromInitial: 2,
-          recordedAt: '2026-12-14T18:00:00.000Z',
-        }}
+        latestMeasurement={{ score: 8 }}
         decision={{
-          trend: 'increased',
-          action: 'stop-and-offer-low-stimulation-or-support',
           message:
             'Está bien detenernos. No necesitas continuar con un ejercicio que te hace sentir peor.',
-          subMessage:
-            'Detenemos este ejercicio. Puedes optar por grounding externo, una alternativa de baja estimulación o consultar recursos de apoyo humano.',
-          suggestedExerciseKey: 'gentle-grounding',
-          canFinishEarly: true,
-          shouldStopCurrentStep: true,
-          showSupportResources: true,
+          nextStepTitle: 'Grounding suave',
+          hasNextStep: true,
+          shouldShowHelpNote: true,
         }}
         hasMoreSteps={true}
         onSubmitScore={onSubmitScore}

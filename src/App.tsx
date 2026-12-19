@@ -116,7 +116,7 @@ export function App() {
                   decision={session.lastDecision}
                   hasMoreSteps={hasMoreSteps}
                   onSubmitScore={submitReassessment}
-                  onChooseAlternative={chooseAlternative}
+                  onChooseAlternative={() => chooseAlternative('grounding-sensory')}
                   onContinueNextStep={goNextStep}
                   onFinishSession={finishEarly}
                 />
