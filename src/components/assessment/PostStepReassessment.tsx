@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnxietyScale } from './AnxietyScale'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
+import { resolveProtocolForScore } from '../../engine/recommendationEngine'
 import type { AnxietyScore } from '../../types/anxiety'
 
 interface PostStepReassessmentProps {
@@ -15,9 +16,11 @@ interface PostStepReassessmentProps {
     shouldShowHelpNote?: boolean
   } | null
   hasMoreSteps: boolean
+  allowOptionalExercises?: boolean
   onSubmitScore: (score: AnxietyScore) => void
   onChooseAlternative: () => void
   onContinueNextStep: () => void
+  onEnableOptionalExercises?: () => void
   onFinishSession: () => void
 }
 
@@ -26,8 +29,10 @@ export function PostStepReassessment({
   latestMeasurement,
   decision,
   hasMoreSteps,
+  allowOptionalExercises = false,
   onSubmitScore,
   onContinueNextStep,
+  onEnableOptionalExercises,
   onFinishSession,
 }: PostStepReassessmentProps) {
   const previousScore = latestMeasurement?.score ?? currentScore
@@ -59,7 +64,7 @@ export function PostStepReassessment({
           idPrefix="reeval-anxiety"
           value={selectedScore}
           onChange={setSelectedScore}
-          questionText="Después de este ejercicio, ¿qué nivel de ansiedad estás sintiendo ahora?"
+          questionText="Después de este ejercicio, ¿qué nivel de ansiedad estás sintiendo ahora mi amor?"
         />
 
         <p className="text-center text-[0.9rem] text-mut">
@@ -75,12 +80,22 @@ export function PostStepReassessment({
     )
   }
 
+  const zeroResolution = resolveProtocolForScore(selectedScore, {
+    allowOptionalWhenZero: allowOptionalExercises,
+  })
+  const isZeroAnxiety = zeroResolution.reason === 'zero-anxiety'
+
   const diff = previousScore - selectedScore
   const canContinue = hasMoreSteps && (decision?.hasNextStep ?? true)
   const showHelpNotice =
-    selectedScore >= 8 || diff < 0 || Boolean(decision?.shouldShowHelpNote)
+    !isZeroAnxiety &&
+    (selectedScore >= 8 || diff < 0 || Boolean(decision?.shouldShowHelpNote))
 
   const defaultMessage = (() => {
+    if (isZeroAnxiety) {
+      return 'Tu nivel de ansiedad ahora es 0/10. Puedes cerrar tu sesión con el resumen o explorar un ejercicio opcional si lo deseas.'
+    }
+
     let base = ''
     if (diff < 0) {
       base =
@@ -102,6 +117,11 @@ export function PostStepReassessment({
     return base
   })()
 
+  const handleOptionalContinue = () => {
+    onEnableOptionalExercises?.()
+    onContinueNextStep()
+  }
+
   return (
     <CalmCard className="space-y-5">
       <p className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-mut">
@@ -109,23 +129,39 @@ export function PostStepReassessment({
       </p>
 
       <h2 className="font-display text-[1.35rem] font-semibold leading-[1.3] text-ink">
-        {decision?.message || defaultMessage}
+        {isZeroAnxiety ? defaultMessage : decision?.message || defaultMessage}
       </h2>
 
       <div className="flex flex-col gap-3 pt-1">
-        {canContinue && (
-          <CalmButton variant="primary" onClick={onContinueNextStep}>
-            Seguir
-          </CalmButton>
+        {isZeroAnxiety ? (
+          <>
+            <CalmButton variant="primary" onClick={onFinishSession}>
+              Finalizar sesión
+            </CalmButton>
+            {canContinue && (
+              <CalmButton variant="ghost" onClick={handleOptionalContinue}>
+                Continuar (opcional)
+              </CalmButton>
+            )}
+          </>
+        ) : (
+          <>
+            {canContinue && (
+              <CalmButton variant="primary" onClick={onContinueNextStep}>
+                Seguir
+              </CalmButton>
+            )}
+            <CalmButton variant="ghost" onClick={onFinishSession}>
+              Detener
+            </CalmButton>
+          </>
         )}
-        <CalmButton variant="ghost" onClick={onFinishSession}>
-          Detener
-        </CalmButton>
       </div>
 
       {canContinue && decision?.nextStepTitle ? (
         <p className="text-[0.9rem] text-mut">
-          Siguiente: {decision.nextStepTitle}
+          {isZeroAnxiety ? 'Opcional: ' : 'Siguiente: '}
+          {decision.nextStepTitle}
         </p>
       ) : null}
 
