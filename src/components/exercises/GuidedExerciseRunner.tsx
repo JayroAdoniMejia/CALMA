@@ -196,9 +196,17 @@ export function GuidedExerciseRunner({
       )
     }
 
-    if (exercise.key === 'progressive-muscle-relaxation') {
+    const isMuscleCue =
+      activeStep.cueTarget === 'shoulders-neck' ||
+      activeStep.cueTarget === 'face-jaw' ||
+      activeStep.cueTarget === 'arms-hands' ||
+      activeStep.cueTarget === 'legs-feet' ||
+      activeStep.cueTarget === 'full-release'
+
+    if (exercise.key === 'progressive-muscle-relaxation' || isMuscleCue) {
       const resolvedPhase: MusclePhase =
-        activeStep.cueTarget === 'full-release'
+        activeStep.cueTarget === 'full-release' ||
+        exercise.key === 'non-breathing-relaxation'
           ? 'done'
           : noTensionMode
             ? 'release'
@@ -209,23 +217,51 @@ export function GuidedExerciseRunner({
           stepNumber={activeStep.stepNumber}
           cueTarget={activeStep.cueTarget}
           phase={resolvedPhase}
-          noTensionMode={noTensionMode}
+          noTensionMode={noTensionMode || exercise.key === 'non-breathing-relaxation'}
           isPaused={isPaused}
         />
       )
     }
 
+    const isBreathCue =
+      activeStep.cueTarget === 'breath-inhale' ||
+      activeStep.cueTarget === 'breath-exhale' ||
+      activeStep.cueTarget === 'breath-natural'
+
     if (
       exercise.key === 'regulated-breathing' ||
-      exercise.key === 'hydration-breath'
+      exercise.key === 'hydration-breath' ||
+      isBreathCue
     ) {
       return <BreathingGuideScene isPaused={isPaused} />
     }
 
-    if (exercise.key === 'self-compassion') {
+    const isCompassionCue =
+      activeStep.cueTarget === 'compassion-notice' ||
+      activeStep.cueTarget === 'compassion-humanity' ||
+      activeStep.cueTarget === 'compassion-kindness'
+
+    if (
+      exercise.key === 'self-compassion' ||
+      exercise.key === 'reassuring-guidance' ||
+      exercise.key === 'support-resources' ||
+      isCompassionCue
+    ) {
       return (
         <SelfCompassionScene
           stepNumber={activeStep.stepNumber}
+          isPaused={isPaused}
+        />
+      )
+    }
+
+    if (exercise.key === 'gentle-grounding') {
+      return (
+        <MuscleRelaxationScene
+          stepNumber={activeStep.stepNumber}
+          cueTarget="legs-feet"
+          phase="release"
+          noTensionMode
           isPaused={isPaused}
         />
       )
@@ -354,7 +390,7 @@ export function GuidedExerciseRunner({
       <div className="min-h-[3.6rem] flex items-center py-0.5">
         <AnimatePresence mode="wait">
           <motion.p
-            key={`${exercise.key}-${effectiveChoice}-${activeStep.stepNumber}`}
+            key={`${exercise.key}-${effectiveChoice}-${activeStep.stepNumber}-${activeStep.cueTarget}`}
             aria-live="polite"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
