@@ -64,35 +64,41 @@ describe('CALMA - Flujo paso a paso por pantallas separadas', () => {
     render(<App />)
 
     // 1. Seleccionar nivel de ansiedad 0
-    fireEvent.click(
-      screen.getByRole('radio', { name: /nivel 0 de 10/i }),
-    )
+    fireEvent.click(screen.getByRole('radio', { name: /nivel 0 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: /comenzar mi recorrido/i }))
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /comenzar mi recorrido/i }),
-    )
-
-    // 2. Verificar que no se inicia ningún ejercicio obligatorio
+    // 2. Verificar pantalla de zero-check sin ejercicios obligatorios
     expect(
-      screen.getByText(
-        /no necesitas hacer un recorrido de ejercicios en este momento/i,
-      ),
+      screen.getByText(/no registras ansiedad en este momento \(0\/10\)/i),
     ).toBeInTheDocument()
+    expect(screen.queryByText(/tu camino paso a paso/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/paso 1 de/i)).not.toBeInTheDocument()
 
-    expect(
-      screen.queryByText(/paso 1 de/i),
-    ).not.toBeInTheDocument()
+    // 3. Cerrar sesión directo al resumen
+    fireEvent.click(screen.getByRole('button', { name: /ir al resumen/i }))
 
-    // 3. Permitir cerrar la sesión tranquilamente
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /cerrar sesión con tranquilidad/i,
-      }),
-    )
-
-    // 4. Verificar que aparece la pantalla de cierre
+    // 4. Verificar resumen íntegro para 0/10
     expect(
       screen.getByText(/has dedicado un momento a cuidarte/i),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(/ansiedad inicial: 0\/10 · última medición: 0\/10 · sin segunda medición/i),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/ejercicios realizados: ninguno \(0\)/i),
+    ).toBeInTheDocument()
+  })
+
+  it('permite activar un ejercicio opcional cuando la valoración inicial es 0', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('radio', { name: /nivel 0 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: /comenzar mi recorrido/i }))
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /explorar ejercicio opcional/i }),
+    )
+
+    expect(screen.getByText(/tu camino paso a paso/i)).toBeInTheDocument()
   })
 })
