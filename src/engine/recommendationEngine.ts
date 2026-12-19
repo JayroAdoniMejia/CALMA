@@ -8,6 +8,12 @@ import type {
 } from '../types/anxiety'
 import { classifyTrend } from './progressCalculator'
 
+export interface ProtocolResolution {
+  shouldSkipExercises: boolean
+  isOptionalMode: boolean
+  reason?: 'zero-anxiety'
+}
+
 const ALTERNATIVE_POOL_BY_PROTOCOL: Record<string, ExerciseKey[]> = {
   'protocol-0-2': [
     'mindful-attention',
@@ -34,6 +40,29 @@ const ALTERNATIVE_POOL_BY_PROTOCOL: Record<string, ExerciseKey[]> = {
     'non-breathing-relaxation',
     'environment-orientation',
   ],
+}
+
+export function resolveProtocolForScore(
+  score: number,
+  options?: { allowOptionalWhenZero?: boolean },
+): ProtocolResolution {
+  const normalized = Number.isFinite(score)
+    ? Math.max(0, Math.min(10, score))
+    : 0
+
+  if (normalized === 0) {
+    const allowOptional = Boolean(options?.allowOptionalWhenZero)
+    return {
+      shouldSkipExercises: !allowOptional,
+      isOptionalMode: allowOptional,
+      reason: 'zero-anxiety',
+    }
+  }
+
+  return {
+    shouldSkipExercises: false,
+    isOptionalMode: false,
+  }
 }
 
 export function selectInitialProtocol(score: AnxietyScore): ProtocolDefinition {
@@ -77,7 +106,25 @@ export function evaluatePostStepDecision(params: {
   newScore: AnxietyScore
   usedExerciseKeys: ExerciseKey[]
   hasMoreSteps: boolean
+  allowOptionalWhenZero?: boolean
 }): RecommendationDecision {
+  const zeroResolution = resolveProtocolForScore(params.newScore, {
+    allowOptionalWhenZero: params.allowOptionalWhenZero,
+  })
+
+  if (zeroResolution.reason === 'zero-anxiety' && zeroResolution.shouldSkipExercises) {
+    return {
+      trend: 'decreased-2-or-more',
+      action: 'complete-session',
+      message: 'Tu nivel de ansiedad ahora es 0/10. No necesitas más ejercicios.',
+      subMessage:
+        'Puedes cerrar la sesión con tu resumen o activar un ejercicio opcional si lo deseas.',
+      canFinishEarly: true,
+      shouldStopCurrentStep: true,
+      showSupportResources: false,
+    }
+  }
+
   const trend = classifyTrend(params.previousScore, params.newScore)
 
   if (trend === 'decreased-2-or-more') {

@@ -52,7 +52,7 @@ export function PostStepReassessment({
         </p>
 
         <h2 className="font-display text-[1.4rem] font-semibold leading-[1.25] text-ink">
-          Después de este ejercicio, ¿qué nivel de ansiedad estás sintiendo ahora?
+          Después de este ejercicio, ¿qué nivel de ansiedad estás sintiendo ahora cariño?
         </h2>
 
         <AnxietyScale

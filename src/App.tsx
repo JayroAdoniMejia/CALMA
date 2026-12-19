@@ -9,7 +9,7 @@ import { SessionSummary } from './components/session/SessionSummary'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
 
 const FOOTER_COPY =
-  'Maqueta funcional · el contenido de los ejercicios es provisional y falta verificarlo con las fuentes científicas · todo ocurre en tu navegador y no se guarda nada.'
+  'Aplicacion elaborada por Jayro · el contenido de los ejercicios es provisional'
 
 export function App() {
   const {
