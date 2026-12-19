@@ -6,6 +6,7 @@ import { RoadmapTimeline } from './components/roadmap/RoadmapTimeline'
 import { GuidedExerciseRunner } from './components/exercises/GuidedExerciseRunner'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
+import { resolveProtocolForScore } from './engine/recommendationEngine'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
 
 const FOOTER_COPY =
@@ -17,7 +18,9 @@ export function App() {
     activeProtocol,
     currentStep,
     summary,
+    optionalExercisesEnabled,
     startWithScore,
+    enableOptionalExercises,
     openReassessment,
     submitReassessment,
     chooseAlternative,
@@ -28,10 +31,11 @@ export function App() {
   } = useCalmProtocol()
 
   const [showRoadmapScreen, setShowRoadmapScreen] = useState(false)
+  const [zeroCheckOpen, setZeroCheckOpen] = useState(false)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [session.phase, session.currentStepIndex, showRoadmapScreen])
+  }, [session.phase, session.currentStepIndex, showRoadmapScreen, zeroCheckOpen])
 
   const latestMeasurement =
     session.measurements.length > 0
@@ -39,7 +43,16 @@ export function App() {
       : null
 
   const hasMoreSteps = session.currentStepIndex + 1 < session.steps.length
-  const screenKey = `${session.phase}-${showRoadmapScreen ? 'map' : 'main'}-${session.currentStepIndex}`
+  const effectiveScoreForGuard = session.currentScore ?? session.initialScore ?? 0
+  const zeroGuard = resolveProtocolForScore(effectiveScoreForGuard, {
+    allowOptionalWhenZero: optionalExercisesEnabled,
+  })
+  const isZeroCheckActive =
+    zeroCheckOpen &&
+    session.phase !== 'assessment' &&
+    zeroGuard.shouldSkipExercises
+
+  const screenKey = `${session.phase}-${isZeroCheckActive ? 'zero' : showRoadmapScreen ? 'map' : 'main'}-${session.currentStepIndex}`
 
   return (
     <MotionConfig reducedMotion="user">
@@ -58,24 +71,72 @@ export function App() {
               {session.phase === 'assessment' ? (
                 <LandingPage
                   onStartJourney={(res) => {
-                    startWithScore(res.score)
-                    setShowRoadmapScreen(true)
+                    const resolution = resolveProtocolForScore(res.score, {
+                      allowOptionalWhenZero: optionalExercisesEnabled,
+                    })
+                    startWithScore(res.score, {
+                      allowOptionalWhenZero: resolution.isOptionalMode,
+                    })
+
+                    if (resolution.shouldSkipExercises) {
+                      setShowRoadmapScreen(false)
+                      setZeroCheckOpen(true)
+                    } else {
+                      setZeroCheckOpen(false)
+                      setShowRoadmapScreen(true)
+                    }
                   }}
                 />
+              ) : isZeroCheckActive ? (
+                <section className="my-4 rounded-[28px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--cl)_80%,transparent)] p-[1.5rem] shadow-[0_14px_40px_-24px_#2f3e4e66] space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-[1.45rem] font-semibold leading-[1.25] text-[var(--ink)]">
+                      No registras ansiedad en este momento (0/10)
+                    </h2>
+                    <p className="text-[0.95rem] text-[var(--mut)]">
+                      No necesitas recorrer un protocolo de ejercicios ahora. Puedes ir directo al resumen de tu sesión o activar un ejercicio opcional si te apetece.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        enableOptionalExercises()
+                        setZeroCheckOpen(false)
+                        setShowRoadmapScreen(true)
+                      }}
+                      className="rounded-full border border-[var(--line)] bg-[var(--cl)] px-[1.2rem] py-[0.75rem] text-[0.92rem] font-semibold text-[var(--ink)] cursor-pointer hover:-translate-y-px transition-transform"
+                    >
+                      Explorar ejercicio opcional
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZeroCheckOpen(false)
+                        finishEarly()
+                      }}
+                      className="rounded-full bg-[var(--acc)] px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold text-[var(--accI)] cursor-pointer hover:-translate-y-px transition-transform"
+                    >
+                      Ir al resumen →
+                    </button>
+                  </div>
+                </section>
               ) : session.phase === 'completed' ? (
                 <SessionSummary
                   summary={summary}
                   measurements={session.measurements}
                   onStartNewAssessment={() => {
+                    setZeroCheckOpen(false)
                     setShowRoadmapScreen(false)
                     resetSession()
                   }}
                   onReturnHome={() => {
+                    setZeroCheckOpen(false)
                     setShowRoadmapScreen(false)
                     resetSession()
                   }}
                 />
-              ) : showRoadmapScreen && activeProtocol ? (
+              ) : showRoadmapScreen && activeProtocol && !zeroGuard.shouldSkipExercises ? (
                 <div className="space-y-4">
                   <RoadmapTimeline
                     steps={session.steps}
@@ -99,7 +160,7 @@ export function App() {
                     </button>
                   </div>
                 </div>
-              ) : session.phase === 'active-step' && currentStep ? (
+              ) : session.phase === 'active-step' && currentStep && !zeroGuard.shouldSkipExercises ? (
                 <GuidedExerciseRunner
                   exerciseKey={currentStep.exerciseKey}
                   stationTitle={currentStep.stationTitle}
