@@ -1,65 +1,74 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { SessionSummary } from './SessionSummary'
 
-describe('CALMA - Fase 8 Cierre y resumen de sesión', () => {
-  it('muestra el resumen de sesión, privacidad local y permite iniciar una nueva valoración o ver recursos', () => {
-    const onNewAssessment = vi.fn()
-    const onReturnHome = vi.fn()
+// Se aísla el diálogo de ayuda: su contenido ya se prueba en su propio componente.
+vi.mock('../shared/SupportResourcesCard', () => ({
+  SupportResourcesCard: ({ open }: { open: boolean }) =>
+    open ? <div role="dialog" aria-label="Recursos de apoyo y orientación" /> : null,
+}))
+
+describe('CALMA - Cierre y resumen de sesión', () => {
+  beforeAll(() => {
+    // Recharts (ResponsiveContainer) necesita ResizeObserver, que jsdom no trae.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+  })
+
+  it('muestra el resumen de la sesión y permite reiniciar o abrir la ayuda', () => {
+    const onStartNewAssessment = vi.fn()
 
     render(
       <SessionSummary
         summary={{
           initialScore: 6,
-          latestScore: 3,
-          netChangeFromInitial: -3,
-          completedCount: 2,
-          skippedCount: 0,
-          techniquesUsed: ['Grounding sensorial', 'Desenganche cognitivo'],
-          durationSeconds: 145,
+          elapsedSeconds: 145,
+          completedExercises: ['Grounding sensorial', 'Desenganche cognitivo'],
         }}
-        measurements={[
-          {
-            stepId: 'p57-1',
-            stepTitle: 'Regresa al presente',
-            score: 4,
-            previousScore: 6,
-            deltaFromPrevious: -2,
-            deltaFromInitial: -2,
-            recordedAt: '2026-12-14T19:00:00.000Z',
-          },
-          {
-            stepId: 'p57-2',
-            stepTitle: 'Observa tus pensamientos',
-            score: 3,
-            previousScore: 4,
-            deltaFromPrevious: -1,
-            deltaFromInitial: -3,
-            recordedAt: '2026-12-14T19:02:00.000Z',
-          },
-        ]}
-        onStartNewAssessment={onNewAssessment}
-        onReturnHome={onReturnHome}
+        measurements={[{ score: 4 }, { score: 3 }]}
+        onStartNewAssessment={onStartNewAssessment}
+        onReturnHome={vi.fn()}
       />,
     )
 
     expect(
-      screen.getByText(/has dedicado un momento a cuidarte/i),
+      screen.getByRole('heading', { level: 1, name: /has dedicado un momento a cuidarte/i }),
     ).toBeInTheDocument()
-    expect(screen.getByText('6 / 10')).toBeInTheDocument()
-    expect(screen.getByText('3 / 10')).toBeInTheDocument()
-    expect(screen.getByText('Grounding sensorial')).toBeInTheDocument()
-    expect(screen.getByText('Desenganche cognitivo')).toBeInTheDocument()
     expect(
-      screen.getByText(/todo lo que has hecho en calma ocurre únicamente en la memoria de tu navegador/i),
+      screen.getByText(/Ansiedad inicial: 6\/10 · Última medición: 3\/10 · Bajó 3 punto\(s\)/),
     ).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: /ver recursos de apoyo/i }))
+    expect(screen.getByText(/Tiempo: 2 min 25 s/)).toBeInTheDocument()
     expect(
-      screen.getByLabelText(/recursos de apoyo y orientación/i),
+      screen.getByText(
+        /Ejercicios realizados: Grounding sensorial, Desenganche cognitivo \(2\)/,
+      ),
     ).toBeInTheDocument()
+    expect(screen.getByText(/no indican recuperación clínica/i)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /iniciar nueva valoración/i }))
-    expect(onNewAssessment).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: /ayuda/i }))
+    expect(screen.getByLabelText(/recursos de apoyo y orientación/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /reiniciar el recorrido/i }))
+    expect(onStartNewAssessment).toHaveBeenCalledTimes(1)
+  })
+
+  it('indica «Sin segunda medición» cuando solo hay una', () => {
+    render(
+      <SessionSummary
+        summary={{ initialScore: 5, completedExercises: [] }}
+        measurements={[{ score: 5 }]}
+        onStartNewAssessment={vi.fn()}
+        onReturnHome={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText(/Sin segunda medición/)).toBeInTheDocument()
+    expect(screen.getByText(/Ejercicios realizados: ninguno \(0\)/)).toBeInTheDocument()
   })
 })
