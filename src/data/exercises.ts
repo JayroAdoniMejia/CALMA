@@ -242,6 +242,221 @@ const GROUNDING_SENSORY_EXERCISE: GuidedExerciseDefinition = {
   ],
 }
 
+const ENVIRONMENT_ORIENTATION_EXERCISE: GuidedExerciseDefinition = {
+  key: 'environment-orientation',
+  title: 'Orientación al entorno',
+  objective: 'Ubicar con calma el espacio seguro en el que te encuentras.',
+  briefExplanation:
+    'Anclaje visual externo: recorrer bordes, esquinas y objetos concretos de la habitación para recordarle a tu mente que este lugar es estable.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration:
+    'Solo vamos a mirar tres puntos concretos del cuarto. Sin analizar ni juzgar.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Bordes y paredes',
+      instruction:
+        'Sigue con la mirada la línea donde se unen la pared y el techo o el suelo.',
+      visualCue: 'Recorrido visual lento por los límites del espacio.',
+      cueTarget: 'sight',
+    },
+    {
+      stepNumber: 2,
+      title: 'Tres objetos estables',
+      instruction:
+        'Nombra en silencio tres objetos quietos (una puerta, una lámpara, una mesa) y su color principal.',
+      visualCue: 'Foco externo en formas simples y estables.',
+      cueTarget: 'sight',
+    },
+  ],
+  closingMessage:
+    'Ya ubicaste referencias claras de tu entorno. Puedes detenerte o continuar cuando quieras.',
+  limitationsNote:
+    'Herramienta de anclaje visual de autoayuda. No sustituye atención médica ni psicológica.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+  ],
+}
+
+const GENTLE_GROUNDING_EXERCISE: GuidedExerciseDefinition = {
+  key: 'gentle-grounding',
+  title: 'Grounding suave',
+  objective: 'Conectar con puntos de apoyo sencillos y de baja estimulación.',
+  briefExplanation:
+    'Enfoque corporal directo en el contacto físico (pies, respaldo y manos) sin pedirte contar muchos estímulos.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration:
+    'Nos apoyamos en el peso del cuerpo. No tienes que cambiar cómo respiras.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Apoyo en el suelo',
+      instruction:
+        'Nota la planta de tus pies contra el piso y el peso de tu espalda en el asiento.',
+      visualCue: 'Contacto firme y sencillo con la superficie.',
+      cueTarget: 'touch',
+    },
+    {
+      stepNumber: 2,
+      title: 'Temperatura en las manos',
+      instruction:
+        'Observa si tus manos están tibias, frías o descansando sobre algo sólido.',
+      visualCue: 'Un solo punto de tacto fácil de notar.',
+      cueTarget: 'hands-touch' as ExerciseStepInstruction['cueTarget'],
+    },
+  ],
+  closingMessage:
+    'Tomaste un ancla física sencilla. Si necesitas cerrar la sesión, también es válido.',
+  limitationsNote:
+    'Herramienta de regulación somática de baja estimulación. No sustituye atención clínica.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+    SCIENTIFIC_REFERENCES.chinEtAl2024,
+  ],
+}
+
+const REASSURING_GUIDANCE_EXERCISE: GuidedExerciseDefinition = {
+  key: 'reassuring-guidance',
+  title: 'Instrucciones tranquilizadoras',
+  objective: 'Acompañar el momento presente con mensajes breves y sin exigencias.',
+  briefExplanation:
+    'Frases cortas de validación y permiso para bajar la presión cuando el malestar está alto.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration:
+    'No tienes que resolver nada en este minuto. Solo acompáñate con una frase corta.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Permiso para pausar',
+      instruction:
+        'Lee en silencio: «Ahora mismo no necesito tener la respuesta; solo estoy atravesando este momento».',
+      visualCue: 'Mensaje breve sin tareas ni conteos.',
+      cueTarget: 'compassion-kindness',
+    },
+    {
+      stepNumber: 2,
+      title: 'Un margen pequeño',
+      instruction:
+        'Elige qué prefieres hacer después: descansar, pedir ayuda o cerrar el resumen.',
+      visualCue: 'Cierre respetuoso a tu ritmo.',
+      cueTarget: 'compassion-notice',
+    },
+  ],
+  closingMessage:
+    'Te diste un margen sin exigencias. Puedes ir al resumen cuando lo desees.',
+  limitationsNote:
+    'Acompañamiento psicoeducativo de autoayuda. Si el malestar es intenso, considera apoyo humano o profesional.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+    SCIENTIFIC_REFERENCES.niceCg113,
+  ],
+}
+
+const NON_BREATHING_RELAXATION_EXERCISE: GuidedExerciseDefinition = {
+  key: 'non-breathing-relaxation',
+  title: 'Relajación sin respiración forzada',
+  objective: 'Soltar tensión corporal y visual sin centrarse en la respiración.',
+  briefExplanation:
+    'Descarga suave enfocada en soltar mandíbula, hombros y mirada sin pedir inhalaciones profundas.',
+  estimatedDurationLabel: 'Duración aproximada: 3 minutos',
+  narration:
+    'Dejamos la respiración en automático y soltamos un poco de rigidez física.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Mandíbula y entrecejo',
+      instruction:
+        'Separa apenas los dientes y deja caer la lengua del paladar sin forzar.',
+      visualCue: 'Soltar micro-tensión en el rostro.',
+      cueTarget: 'face-jaw',
+    },
+    {
+      stepNumber: 2,
+      title: 'Caída de hombros',
+      instruction:
+        'Deja que los hombros bajen unos milímetros y suelta el peso de los brazos.',
+      visualCue: 'Descarga progresiva sin tensión previa.',
+      cueTarget: 'full-release',
+    },
+  ],
+  closingMessage:
+    'Soltaste un poco de tensión sin depender de contar respiraciones.',
+  limitationsNote:
+    'Herramienta de relajación de autoayuda. No sustituye valoración médica o psicológica.',
+  references: [
+    SCIENTIFIC_REFERENCES.khirEtAl2024,
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+  ],
+}
+
+const MINDFUL_ATTENTION_EXERCISE: GuidedExerciseDefinition = {
+  key: 'mindful-attention',
+  title: 'Atención plena',
+  objective: 'Sostener una observación tranquila de lo que ocurre ahora.',
+  briefExplanation:
+    'Pausa breve para notar sensaciones o pensamientos de fondo sin intentar cambiarlos.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration: 'Observa el momento tal como está, sin apuro.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Sonido de fondo',
+      instruction: 'Identifica el sonido más lejano o suave que alcances a oír.',
+      visualCue: 'Escucha abierta sin forzar.',
+      cueTarget: 'sound',
+    },
+    {
+      stepNumber: 2,
+      title: 'Presencia tranquila',
+      instruction: 'Quédate unos segundos notando tu ritmo natural.',
+      visualCue: 'Estabilidad sin exigencia.',
+      cueTarget: 'presence',
+    },
+  ],
+  closingMessage: 'Completaste esta pausa de atención plena.',
+  limitationsNote:
+    'Práctica de autoayuda orientativa. No sustituye atención clínica.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+    SCIENTIFIC_REFERENCES.chinEtAl2024,
+  ],
+}
+
+const CONSCIOUS_ACTION_EXERCISE: GuidedExerciseDefinition = {
+  key: 'conscious-action',
+  title: 'Acción pequeña y consciente',
+  objective: 'Elegir un gesto sencillo y deliberado para el siguiente momento.',
+  briefExplanation:
+    'Definir una acción concreta y breve para retomar tu día con intención.',
+  estimatedDurationLabel: 'Duración aproximada: 2 minutos',
+  narration: 'Elige un gesto simple que puedas cumplir hoy.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Un gesto concreto',
+      instruction: 'Piensa en una acción de 1 minuto (tomar agua, estirar, responder un mensaje).',
+      visualCue: 'Claridad en un paso pequeño.',
+      cueTarget: 'thought-alternatives',
+    },
+    {
+      stepNumber: 2,
+      title: 'Cierre intencional',
+      instruction: 'Confirma mentalmente cuándo darás ese paso.',
+      visualCue: 'Cierre práctico de la pausa.',
+      cueTarget: 'presence',
+    },
+  ],
+  closingMessage: 'Tienes un gesto claro para tu siguiente momento.',
+  limitationsNote:
+    'Herramienta de autoayuda orientativa. No sustituye atención clínica.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+    SCIENTIFIC_REFERENCES.whoSelfHelp2026,
+  ],
+}
+
 const COGNITIVE_UNHOOKING_EXERCISE: GuidedExerciseDefinition = {
   key: 'cognitive-unhooking',
   title: 'Desenganche cognitivo',
@@ -535,135 +750,56 @@ const SELF_COMPASSION_EXERCISE: GuidedExerciseDefinition = {
   ],
 }
 
+const SUPPORT_RESOURCES_EXERCISE: GuidedExerciseDefinition = {
+  key: 'support-resources',
+  title: 'Recursos de apoyo',
+  objective: 'Facilitar opciones de acompañamiento y orientación.',
+  briefExplanation:
+    'Un espacio breve para recordar redes cercanas y líneas de apoyo disponibles cuando el malestar pesa más de lo habitual.',
+  estimatedDurationLabel: 'Duración aproximada: 1 minuto',
+  narration: 'No tienes que cargar esto a solas. Revisa si hay alguien a quien avisar.',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Persona de confianza',
+      instruction: 'Piensa en una persona cercana a la que podrías escribir un mensaje breve.',
+      visualCue: 'Apoyo humano sencillo.',
+      cueTarget: 'compassion-humanity',
+    },
+    {
+      stepNumber: 2,
+      title: 'Botón Ayuda',
+      instruction: 'Puedes abrir el menú Ayuda en la esquina superior para ver opciones locales.',
+      visualCue: 'Recursos siempre accesibles.',
+      cueTarget: 'compassion-kindness',
+    },
+  ],
+  closingMessage: 'Tener un contacto listo ya es un respaldo.',
+  limitationsNote:
+    'Directorio orientativo. Ante emergencias médicas o riesgo inmediato, acude a servicios de emergencia.',
+  references: [
+    SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
+    SCIENTIFIC_REFERENCES.niceCg113,
+  ],
+}
+
+const EXERCISE_MAP: Record<ExerciseKey, GuidedExerciseDefinition> = {
+  'grounding-sensory': GROUNDING_SENSORY_EXERCISE,
+  'environment-orientation': ENVIRONMENT_ORIENTATION_EXERCISE,
+  'gentle-grounding': GENTLE_GROUNDING_EXERCISE,
+  'reassuring-guidance': REASSURING_GUIDANCE_EXERCISE,
+  'non-breathing-relaxation': NON_BREATHING_RELAXATION_EXERCISE,
+  'mindful-attention': MINDFUL_ATTENTION_EXERCISE,
+  'conscious-action': CONSCIOUS_ACTION_EXERCISE,
+  'cognitive-unhooking': COGNITIVE_UNHOOKING_EXERCISE,
+  'cognitive-restructuring': COGNITIVE_RESTRUCTURING_EXERCISE,
+  'progressive-muscle-relaxation': PROGRESSIVE_MUSCLE_RELAXATION_EXERCISE,
+  'regulated-breathing': REGULATED_BREATHING_EXERCISE,
+  'hydration-breath': HYDRATION_BREATH_EXERCISE,
+  'self-compassion': SELF_COMPASSION_EXERCISE,
+  'support-resources': SUPPORT_RESOURCES_EXERCISE,
+}
+
 export function getExerciseDefinition(key: ExerciseKey): GuidedExerciseDefinition {
-  if (key === 'grounding-sensory') {
-    return GROUNDING_SENSORY_EXERCISE
-  }
-  if (key === 'cognitive-unhooking') {
-    return COGNITIVE_UNHOOKING_EXERCISE
-  }
-  if (key === 'cognitive-restructuring') {
-    return COGNITIVE_RESTRUCTURING_EXERCISE
-  }
-  if (key === 'progressive-muscle-relaxation') {
-    return PROGRESSIVE_MUSCLE_RELAXATION_EXERCISE
-  }
-  if (key === 'regulated-breathing') {
-    return REGULATED_BREATHING_EXERCISE
-  }
-  if (key === 'hydration-breath') {
-    return HYDRATION_BREATH_EXERCISE
-  }
-  if (key === 'self-compassion') {
-    return SELF_COMPASSION_EXERCISE
-  }
-
-  const fallbackTitles: Record<ExerciseKey, { title: string; objective: string; duration: string }> = {
-    'grounding-sensory': {
-      title: 'Grounding sensorial',
-      objective: 'Ayudar a dirigir la atención hacia el entorno presente.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'gentle-grounding': {
-      title: 'Grounding suave',
-      objective: 'Conectar con puntos de apoyo sencillos y de baja estimulación.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'environment-orientation': {
-      title: 'Orientación al entorno',
-      objective: 'Ubicar con calma el espacio seguro en el que te encuentras.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'reassuring-guidance': {
-      title: 'Instrucciones tranquilizadoras',
-      objective: 'Acompañar el momento presente con mensajes breves y sin exigencias.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'mindful-attention': {
-      title: 'Atención plena',
-      objective: 'Sostener una observación tranquila de lo que ocurre ahora.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'conscious-action': {
-      title: 'Acción pequeña y consciente',
-      objective: 'Elegir un gesto sencillo y deliberado para el siguiente momento.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'cognitive-unhooking': {
-      title: 'Desenganche cognitivo',
-      objective: 'Observar los pensamientos sin asumir automáticamente que son hechos.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'cognitive-restructuring': {
-      title: NEXT_STEP_TITLE,
-      objective: NEXT_STEP_OBJECTIVE,
-      duration: 'Duración aproximada: 4 minutos',
-    },
-    'progressive-muscle-relaxation': {
-      title: 'Relajación muscular progresiva',
-      objective: 'Reconocer y reducir la tensión corporal de forma suave.',
-      duration: 'Duración aproximada: 3–5 minutos',
-    },
-    'regulated-breathing': {
-      title: 'Respiración regulada',
-      objective: 'Facilitar una respiración cómoda y tranquila.',
-      duration: 'Duración aproximada: 3–5 minutos',
-    },
-    'hydration-breath': {
-      title: 'Agua y respiración suave',
-      objective:
-        'Hacer una pausa física breve con sorbos de agua y respiración cómoda.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'self-compassion': {
-      title: 'Autocompasión',
-      objective: 'Desarrollar una actitud amable frente a las emociones difíciles.',
-      duration: 'Duración aproximada: 2 minutos',
-    },
-    'non-breathing-relaxation': {
-      title: 'Relajación sin respiración forzada',
-      objective: 'Soltar tensión corporal y visual sin centrarse en la respiración.',
-      duration: 'Duración aproximada: 3 minutos',
-    },
-    'support-resources': {
-      title: 'Recursos de apoyo',
-      objective: 'Facilitar opciones de acompañamiento y orientación.',
-      duration: 'Duración aproximada: 1 minuto',
-    },
-  }
-
-  const meta = fallbackTitles[key]
-  return {
-    key,
-    title: meta.title,
-    objective: meta.objective,
-    briefExplanation:
-      'Paso guiado con transiciones pausadas. Su versión especializada completa se habilita en los siguientes pasos de la Fase 6.',
-    estimatedDurationLabel: meta.duration,
-    narration: 'Vamos a hacer una pequeña pausa. No necesitas resolver nada ahora mismo.',
-    steps: [
-      {
-        stepNumber: 1,
-        title: 'Preparación tranquila',
-        instruction: 'Busca una postura cómoda y observa dónde te encuentras.',
-        visualCue: 'Acomoda tu postura sin prisa.',
-        cueTarget: 'posture',
-      },
-      {
-        stepNumber: 2,
-        title: 'Enfoque presente',
-        instruction: 'Observa el lugar donde estás. Reconoce que estás aquí, en este momento.',
-        visualCue: 'Permanece en este instante con suavidad.',
-        cueTarget: 'presence',
-      },
-    ],
-    closingMessage: 'Has completado este paso. Avanza cuando te sientas listo.',
-    limitationsNote:
-      'Herramienta de autoayuda orientativa. No sustituye atención médica ni psicológica.',
-    references: [
-      SCIENTIFIC_REFERENCES.whoDoingWhatMatters2020,
-      SCIENTIFIC_REFERENCES.whoSelfHelp2026,
-      SCIENTIFIC_REFERENCES.niceCg113,
-    ],
-  }
+  return EXERCISE_MAP[key] ?? GROUNDING_SENSORY_EXERCISE
 }
