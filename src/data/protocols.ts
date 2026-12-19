@@ -64,7 +64,8 @@ export const PROTOCOLS: Record<ProtocolId, ProtocolDefinition> = {
   'protocol-0-2': {
     id: 'protocol-0-2',
     title: 'Mantener el equilibrio',
-    objective: 'Proporcionar herramientas opcionales de bienestar sin obligar a completar todo el recorrido.',
+    objective:
+      'Proporcionar herramientas opcionales de bienestar sin obligar a completar todo el recorrido.',
     minScore: 0,
     maxScore: 2,
     allowEarlyFinish: true,
@@ -129,7 +130,8 @@ export const PROTOCOLS: Record<ProtocolId, ProtocolDefinition> = {
   'protocol-5-7': {
     id: 'protocol-5-7',
     title: 'Ansiedad moderada',
-    objective: 'Facilitar la regulación emocional y recuperar una sensación de control.',
+    objective:
+      'Facilitar la regulación emocional y recuperar una sensación de control.',
     minScore: 5,
     maxScore: 7,
     allowEarlyFinish: true,
@@ -183,7 +185,8 @@ export const PROTOCOLS: Record<ProtocolId, ProtocolDefinition> = {
   'protocol-8-10': {
     id: 'protocol-8-10',
     title: 'Ansiedad elevada',
-    objective: 'Ofrecer una experiencia sencilla, poco exigente y de baja estimulación.',
+    objective:
+      'Ofrecer una experiencia sencilla, poco exigente y de baja estimulación.',
     minScore: 8,
     maxScore: 10,
     allowEarlyFinish: true,
@@ -214,7 +217,15 @@ export const PROTOCOLS: Record<ProtocolId, ProtocolDefinition> = {
         exerciseKey: 'non-breathing-relaxation',
         stationTitle: 'Relajación sin respiración forzada',
         shortLabel: 'Relajación suave',
-        estimatedMinutes: 3,
+        estimatedMinutes: 2,
+      },
+      {
+        id: 'p810-4b',
+        exerciseKey: 'hydration-breath',
+        stationTitle: 'Agua y temperatura suave',
+        shortLabel: 'Agua y pausa',
+        estimatedMinutes: 2,
+        optional: true,
       },
       {
         id: 'p810-5',
@@ -224,6 +235,14 @@ export const PROTOCOLS: Record<ProtocolId, ProtocolDefinition> = {
         estimatedMinutes: 1,
         optional: true,
         isSupportStep: true,
+      },
+      {
+        id: 'p810-6',
+        exerciseKey: 'self-compassion',
+        stationTitle: 'Cierre amable y red de apoyo',
+        shortLabel: 'Cierre amable',
+        estimatedMinutes: 1,
+        optional: true,
       },
     ],
   },
