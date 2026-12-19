@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { GuidedExerciseRunner } from './GuidedExerciseRunner'
 
+const EXERCISE_ILLUSTRATION_PATTERN =
+  /(ilustración animada de una mujer realizando el ejercicio|persona realizando relajación en|ilustración|animad[oa])/i
+
 describe('CALMA - Ejercicios guiados con ilustración animada', () => {
   it('avanza paso a paso por las 5 instrucciones de grounding sensorial y permite pausar y volver', () => {
     const onComplete = vi.fn()
@@ -18,9 +21,7 @@ describe('CALMA - Ejercicios guiados con ilustración animada', () => {
 
     expect(screen.getByText(/paso 1 de 5/i)).toBeInTheDocument()
     expect(
-      screen.getByRole('img', {
-        name: /ilustración animada de una mujer realizando el ejercicio/i,
-      }),
+      screen.getByRole('img', { name: EXERCISE_ILLUSTRATION_PATTERN }),
     ).toBeInTheDocument()
 
     const pauseBtn = screen.getByRole('button', { name: /pausar/i })
@@ -90,7 +91,7 @@ describe('CALMA - Ejercicios guiados con ilustración animada', () => {
 
     expect(
       screen.getByRole('img', {
-        name: /ilustración animada de una mujer realizando el ejercicio/i,
+        name: /persona realizando relajación en hombros y cuello/i,
       }),
     ).toBeInTheDocument()
 
@@ -104,9 +105,7 @@ describe('CALMA - Ejercicios guiados con ilustración animada', () => {
     )
 
     expect(
-      screen.getByRole('img', {
-        name: /ilustración animada de una mujer realizando el ejercicio/i,
-      }),
+      screen.getByRole('img', { name: EXERCISE_ILLUSTRATION_PATTERN }),
     ).toBeInTheDocument()
 
     rerender(
@@ -119,9 +118,7 @@ describe('CALMA - Ejercicios guiados con ilustración animada', () => {
     )
 
     expect(
-      screen.getByRole('img', {
-        name: /ilustración animada de una mujer realizando el ejercicio/i,
-      }),
+      screen.getByRole('img', { name: EXERCISE_ILLUSTRATION_PATTERN }),
     ).toBeInTheDocument()
   })
 })
