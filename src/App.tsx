@@ -59,7 +59,7 @@ export function App() {
       <div className="min-h-dvh flex flex-col">
         <Header />
 
-        <main className="mx-auto w-full max-w-[720px] flex-1 px-4 py-4">
+        <main className="mx-auto w-full max-w-180 flex-1 px-4 py-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={screenKey}
@@ -88,12 +88,12 @@ export function App() {
                   }}
                 />
               ) : isZeroCheckActive ? (
-                <section className="my-4 rounded-[28px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--cl)_80%,transparent)] p-[1.5rem] shadow-[0_14px_40px_-24px_#2f3e4e66] space-y-4">
+                <section className="my-4 rounded-[28px] border border-line bg-[color-mix(in_srgb,var(--cl)_80%,transparent)] p-6 shadow-[0_14px_40px_-24px_#2f3e4e66] space-y-4">
                   <div className="space-y-1">
-                    <h2 className="font-display text-[1.45rem] font-semibold leading-[1.25] text-[var(--ink)]">
+                    <h2 className="font-display text-[1.45rem] font-semibold leading-tight text-ink">
                       No registras ansiedad en este momento (0/10)
                     </h2>
-                    <p className="text-[0.95rem] text-[var(--mut)]">
+                    <p className="text-[0.95rem] text-mut">
                       No necesitas recorrer un protocolo de ejercicios ahora. Puedes ir directo al resumen de tu sesión o activar un ejercicio opcional si te apetece.
                     </p>
                   </div>
@@ -105,7 +105,7 @@ export function App() {
                         setZeroCheckOpen(false)
                         setShowRoadmapScreen(true)
                       }}
-                      className="rounded-full border border-[var(--line)] bg-[var(--cl)] px-[1.2rem] py-[0.75rem] text-[0.92rem] font-semibold text-[var(--ink)] cursor-pointer hover:-translate-y-px transition-transform"
+                      className="rounded-full border border-line bg-cl px-[1.2rem] py-3 text-[0.92rem] font-semibold text-ink cursor-pointer hover:-translate-y-px transition-transform"
                     >
                       Explorar ejercicio opcional
                     </button>
@@ -115,7 +115,7 @@ export function App() {
                         setZeroCheckOpen(false)
                         finishEarly()
                       }}
-                      className="rounded-full bg-[var(--acc)] px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold text-[var(--accI)] cursor-pointer hover:-translate-y-px transition-transform"
+                      className="rounded-full bg-acc px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold text-acc-i cursor-pointer hover:-translate-y-px transition-transform"
                     >
                       Ir al resumen →
                     </button>
@@ -154,7 +154,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setShowRoadmapScreen(false)}
-                      className="rounded-full bg-[var(--acc)] px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold text-[var(--accI)] cursor-pointer hover:-translate-y-px transition-transform"
+                      className="rounded-full bg-acc px-[1.4rem] py-[0.8rem] text-[0.95rem] font-bold text-acc-i cursor-pointer hover:-translate-y-px transition-transform"
                     >
                       Continuar →
                     </button>
@@ -176,9 +176,11 @@ export function App() {
                   latestMeasurement={latestMeasurement}
                   decision={session.lastDecision}
                   hasMoreSteps={hasMoreSteps}
+                  allowOptionalExercises={optionalExercisesEnabled}
                   onSubmitScore={submitReassessment}
                   onChooseAlternative={() => chooseAlternative('grounding-sensory')}
                   onContinueNextStep={goNextStep}
+                  onEnableOptionalExercises={enableOptionalExercises}
                   onFinishSession={finishEarly}
                 />
               ) : null}
@@ -186,7 +188,7 @@ export function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="mx-auto w-full max-w-[720px] px-4 py-6 text-center text-[0.82rem] leading-[1.55] text-[var(--mut)]">
+        <footer className="mx-auto w-full max-w-180 px-4 py-6 text-center text-[0.82rem] leading-[1.55] text-mut">
           {FOOTER_COPY}
         </footer>
       </div>
