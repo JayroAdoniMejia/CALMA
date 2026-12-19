@@ -303,7 +303,7 @@ const GENTLE_GROUNDING_EXERCISE: GuidedExerciseDefinition = {
       instruction:
         'Observa si tus manos están tibias, frías o descansando sobre algo sólido.',
       visualCue: 'Un solo punto de tacto fácil de notar.',
-      cueTarget: 'hands-touch' as ExerciseStepInstruction['cueTarget'],
+      cueTarget: 'touch',
     },
   ],
   closingMessage:
