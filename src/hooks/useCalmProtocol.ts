@@ -10,6 +10,7 @@ import {
   recordPostStepMeasurement,
   skipCurrentStep,
   startProtocolSession,
+  type ProtocolSessionOptions,
 } from '../engine/protocolEngine'
 import { computeSessionSummary } from '../engine/progressCalculator'
 import type { AnxietyScore, CalmSessionState, ExerciseKey } from '../types/anxiety'
@@ -64,6 +65,7 @@ export function useCalmProtocol() {
 
   // Respaldo exclusivo en memoria de sesión (sin localStorage ni red)
   const sessionStartMsRef = useRef<number | null>(null)
+  const [optionalExercisesEnabled, setOptionalExercisesEnabled] = useState<boolean>(false)
   const [completedExercisesLog, setCompletedExercisesLog] = useState<string[]>([])
   const [stepTitlesById, setStepTitlesById] = useState<Record<string, string>>({})
   const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now())
@@ -143,6 +145,7 @@ export function useCalmProtocol() {
       completedExercises: mergedTechniqueLabels,
       completedStepIds: session.completedStepIds,
       stepTitlesById,
+      optionalExercisesEnabled,
     }
   }, [
     session.initialScore,
@@ -155,15 +158,35 @@ export function useCalmProtocol() {
     mergedTechniqueLabels,
     stepTitlesById,
     nowTickMs,
+    optionalExercisesEnabled,
   ])
 
-  const startWithScore = useCallback((score: AnxietyScore) => {
-    const startedNow = Date.now()
-    sessionStartMsRef.current = startedNow
-    setNowTickMs(startedNow)
-    setCompletedExercisesLog([])
-    setStepTitlesById({})
-    setSession(startProtocolSession(score))
+  const startWithScore = useCallback(
+    (score: AnxietyScore, options?: ProtocolSessionOptions) => {
+      const allowOptional = options?.allowOptionalWhenZero ?? optionalExercisesEnabled
+      const startedNow = Date.now()
+      sessionStartMsRef.current = startedNow
+      setNowTickMs(startedNow)
+      setCompletedExercisesLog([])
+      setStepTitlesById({})
+      setSession(
+        startProtocolSession(score, new Date(startedNow).toISOString(), {
+          allowOptionalWhenZero: allowOptional,
+        }),
+      )
+    },
+    [optionalExercisesEnabled],
+  )
+
+  const enableOptionalExercises = useCallback(() => {
+    setOptionalExercisesEnabled(true)
+    setSession((prev) => {
+      if (prev.initialScore === 0 && prev.steps.length === 0) {
+        const startIso = prev.startedAt ?? new Date().toISOString()
+        return startProtocolSession(0, startIso, { allowOptionalWhenZero: true })
+      }
+      return prev
+    })
   }, [])
 
   const openReassessment = useCallback(() => {
@@ -178,9 +201,17 @@ export function useCalmProtocol() {
     })
   }, [])
 
-  const submitReassessment = useCallback((newScore: AnxietyScore) => {
-    setSession((prev) => recordPostStepMeasurement(prev, newScore))
-  }, [])
+  const submitReassessment = useCallback(
+    (newScore: AnxietyScore, options?: ProtocolSessionOptions) => {
+      const allowOptional = options?.allowOptionalWhenZero ?? optionalExercisesEnabled
+      setSession((prev) =>
+        recordPostStepMeasurement(prev, newScore, new Date().toISOString(), {
+          allowOptionalWhenZero: allowOptional,
+        }),
+      )
+    },
+    [optionalExercisesEnabled],
+  )
 
   const chooseAlternative = useCallback((exerciseKey: ExerciseKey) => {
     setSession((prev) => applyAlternativeTechnique(prev, exerciseKey))
@@ -206,6 +237,7 @@ export function useCalmProtocol() {
 
   const resetSession = useCallback(() => {
     sessionStartMsRef.current = null
+    setOptionalExercisesEnabled(false)
     setCompletedExercisesLog([])
     setStepTitlesById({})
     setNowTickMs(Date.now())
@@ -217,7 +249,9 @@ export function useCalmProtocol() {
     activeProtocol,
     currentStep,
     summary,
+    optionalExercisesEnabled,
     startWithScore,
+    enableOptionalExercises,
     openReassessment,
     submitReassessment,
     chooseAlternative,
