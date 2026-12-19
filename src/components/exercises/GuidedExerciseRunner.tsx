@@ -215,7 +215,10 @@ export function GuidedExerciseRunner({
       )
     }
 
-    if (exercise.key === 'regulated-breathing') {
+    if (
+      exercise.key === 'regulated-breathing' ||
+      exercise.key === 'hydration-breath'
+    ) {
       return <BreathingGuideScene isPaused={isPaused} />
     }
 
