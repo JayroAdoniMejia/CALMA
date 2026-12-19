@@ -14,6 +14,7 @@ export type ExerciseKey =
   | 'cognitive-restructuring'
   | 'progressive-muscle-relaxation'
   | 'regulated-breathing'
+  | 'hydration-breath'
   | 'self-compassion'
   | 'environment-orientation'
   | 'gentle-grounding'
