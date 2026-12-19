@@ -39,6 +39,8 @@ const ALTERNATIVE_POOL_BY_PROTOCOL: Record<string, ExerciseKey[]> = {
     'reassuring-guidance',
     'non-breathing-relaxation',
     'environment-orientation',
+    'hydration-breath',
+    'support-resources',
   ],
 }
 
