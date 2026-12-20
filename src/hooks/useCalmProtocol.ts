@@ -70,6 +70,17 @@ function getLastDelta(session: CalmSessionState): number | null {
   return curr - prev
 }
 
+function shuffleSteps<T>(items: readonly T[], rng: () => number = Math.random): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1))
+    const temp = copy[i]
+    copy[i] = copy[j]
+    copy[j] = temp
+  }
+  return copy
+}
+
 export function useCalmProtocol() {
   const [session, setSession] = useState<CalmSessionState>(() =>
     createInitialSessionState(),
@@ -187,11 +198,25 @@ export function useCalmProtocol() {
       setStepTitlesById({})
       setSeenVerseIds([])
       setActiveVerse(null)
-      setSession(
-        startProtocolSession(score, new Date(startedNow).toISOString(), {
+
+      const initialSession = startProtocolSession(
+        score,
+        new Date(startedNow).toISOString(),
+        {
           allowOptionalWhenZero: allowOptional,
-        }),
+        },
       )
+
+      const shuffledSession: CalmSessionState =
+        initialSession.steps.length > 1
+          ? {
+              ...initialSession,
+              steps: shuffleSteps(initialSession.steps),
+              currentStepIndex: 0,
+            }
+          : initialSession
+
+      setSession(shuffledSession)
     },
     [optionalExercisesEnabled],
   )
@@ -201,7 +226,16 @@ export function useCalmProtocol() {
     setSession((prev) => {
       if (prev.initialScore === 0 && prev.steps.length === 0) {
         const startIso = prev.startedAt ?? new Date().toISOString()
-        return startProtocolSession(0, startIso, { allowOptionalWhenZero: true })
+        const optionalSession = startProtocolSession(0, startIso, {
+          allowOptionalWhenZero: true,
+        })
+        return optionalSession.steps.length > 1
+          ? {
+              ...optionalSession,
+              steps: shuffleSteps(optionalSession.steps),
+              currentStepIndex: 0,
+            }
+          : optionalSession
       }
       return prev
     })
