@@ -23,7 +23,7 @@ describe('CALMA - Fase 7 Evaluación posterior y adaptación', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('radio', { name: /nivel 4 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: '4 de 10' }))
     fireEvent.click(
       screen.getByRole('button', { name: /registrar valoración y ver recomendación/i }),
     )
@@ -58,7 +58,9 @@ describe('CALMA - Fase 7 Evaluación posterior y adaptación', () => {
     )
 
     expect(
-      screen.getByText(/está bien detenernos\. no necesitas continuar con un ejercicio que te hace sentir peor\./i),
+      screen.getByText(
+        /está bien detenernos\. no necesitas continuar con un ejercicio que te hace sentir peor\./i,
+      ),
     ).toBeInTheDocument()
     expect(
       screen.getByLabelText(/recursos de apoyo y orientación/i),

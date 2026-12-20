@@ -11,6 +11,9 @@ const EXERCISE_ILLUSTRATION_PATTERN =
 const nextButton = () => screen.getByRole('button', { name: /^siguiente/i })
 const backButton = () => screen.getByRole('button', { name: /^atrás/i })
 
+// Quita todos los espacios: el texto de una nube viene partido en varias líneas (tspan).
+const squash = (text: string) => text.replace(/\s+/g, '').toLowerCase()
+
 describe('CALMA - Ejercicios guiados con ilustración animada', () => {
   it('avanza paso a paso por las 5 instrucciones de grounding sensorial y permite pausar y volver', () => {
     const onComplete = vi.fn()
@@ -56,11 +59,13 @@ describe('CALMA - Ejercicios guiados con ilustración animada', () => {
     fireEvent.click(nextButton())
     fireEvent.click(nextButton())
 
-    expect(
-      screen.getAllByText(
-        /estoy teniendo el pensamiento de que esto va a salir mal/i,
-      ).length,
-    ).toBeGreaterThan(0)
+    expect(screen.getByText(/paso 3 de 4/i)).toBeInTheDocument()
+
+    // La nube principal muestra la frase de desenganche, partida en tres líneas.
+    const clouds = screen.getByRole('img', { name: /nubes/i })
+    expect(squash(clouds.textContent ?? '')).toContain(
+      squash('estoy teniendo el pensamiento de que esto va a salir mal'),
+    )
   })
 
   it('muestra la ilustración animada en relajación muscular, respiración y autocompasión', () => {

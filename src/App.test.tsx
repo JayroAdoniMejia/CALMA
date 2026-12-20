@@ -7,10 +7,10 @@ describe('CALMA - Fase 3 Evaluación inicial', () => {
     render(<App />)
 
     expect(
-      screen.getByText(/¿qué nivel de ansiedad estás sintiendo ahora\?/i),
+      screen.getByText(/qué nivel de ansiedad estás sintiendo ahora/i),
     ).toBeInTheDocument()
 
-    const levelEightButton = screen.getByRole('radio', { name: /nivel 8 de 10/i })
+    const levelEightButton = screen.getByRole('button', { name: '8 de 10' })
     fireEvent.click(levelEightButton)
 
     expect(screen.getByTestId('initial-anxiety-selected-value')).toHaveTextContent('8')
@@ -25,16 +25,16 @@ describe('CALMA - Fase 3 Evaluación inicial', () => {
   it('cubre los rangos 0-2, 3-4, 5-7 y 8-10 con su etiqueta orientativa', () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole('radio', { name: /nivel 1 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: '1 de 10' }))
     expect(screen.getByText(/ansiedad muy baja/i)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('radio', { name: /nivel 4 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: '4 de 10' }))
     expect(screen.getByText(/ansiedad leve/i)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('radio', { name: /nivel 6 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: '6 de 10' }))
     expect(screen.getByText(/ansiedad moderada/i)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('radio', { name: /nivel 9 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: '9 de 10' }))
     expect(screen.getByText(/ansiedad elevada/i)).toBeInTheDocument()
   })
 })
