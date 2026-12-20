@@ -49,24 +49,24 @@ export function HelpDialog({ open, onClose, returnFocusTo }: HelpDialogProps) {
     >
       <div className="space-y-4">
         <h2 id="help-dialog-title" className="font-display text-xl font-semibold text-ink">
-          Ayuda y seguridad
+          Ayuda y cuidado
         </h2>
 
         <p className="text-[0.98rem] leading-[1.6] text-ink">
-          Esta aplicación no sustituye la atención médica ni psicológica.
+          Hice este espacio para acompañarte , pero no sustituye la atención médica ni psicológica profesional.
         </p>
 
         <p className="text-[0.98rem] leading-[1.6] text-ink">
-          Busca ayuda humana urgente si estás en peligro inmediato, piensas en hacerte daño, no puedes mantenerte a salvo, o tienes síntomas físicos graves o nuevos, como dolor en el pecho, desmayos o dificultad grave para respirar. No los des por «ansiedad»: contacta a los servicios de emergencia de tu país o acude a un centro de salud.
+          Si estás en peligro inmediato, piensas en hacerte daño, no puedes mantenerte a salvo o sientes síntomas físicos graves o nuevos como dolor en el pecho, desmayos o falta de aire intensa, no lo atribuyas solo a la ansiedad: busca ayuda médica urgente o acude al centro de salud más cercano mi amor.
         </p>
 
         <div className="rounded-[20px] border border-dashed border-line bg-(--bg)/70 p-4 text-[0.92rem] leading-[1.55] text-mut">
-          Aquí irán los teléfonos de emergencia y apoyo emocional del país del usuario, una vez verificados en fuentes oficiales. Todavía no se muestra ninguno.
+          Emergencias en Honduras: <span className="font-semibold text-ink">911</span>. Si prefieres, aquí también puedes anotar un contacto de apoyo o línea local verificada antes de guardar tu copia.
         </div>
 
         <p className="text-[0.95rem] leading-[1.6] text-ink">
-          También puedes hablar con alguien de confianza ahora mismo.
-        </p>
+          Y recuerda: si no puedes con todo sola hoy, escríbeme cariño o llama a alguien de tu confianza de inmediato. Estoy para ti y te amooo con todo mi corazon ❤️❤️❤️.
+        Atentamente JAYRO</p>
 
         <div className="flex justify-end pt-2">
           <CalmButton variant="primary" onClick={onClose}>

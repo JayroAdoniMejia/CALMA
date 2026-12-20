@@ -49,7 +49,7 @@ export function LandingPage({ onStartJourney }: LandingPageProps) {
       </CalmCard>
 
       <p className="text-center text-[0.85rem] leading-[1.55] text-[var(--mut)] px-2">
-        CALMA es una herramienta de autoayuda   </p>
+        CALMA es una herramienta de autoayuda diseñada para Genesis Maria Valladares  </p>
     </div>
   )
 }
