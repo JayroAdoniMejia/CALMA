@@ -131,7 +131,7 @@ describe('Ejercicio «Encuentra tu siguiente paso»', () => {
       screen.getByRole('button', { name: 'Esto me está pesando mucho' }),
     )
     expect(
-      screen.getByRole('heading', { name: 'Ayuda y seguridad' }),
+      screen.getByRole('heading', { name: 'Ayuda y cuidado' })
     ).toBeInTheDocument()
   })
 })

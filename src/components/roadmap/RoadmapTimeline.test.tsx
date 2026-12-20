@@ -18,13 +18,39 @@ describe('CALMA - Fase 5 Roadmap animado', () => {
       />,
     )
 
-    expect(screen.getByText('ESTACIÓN 1')).toBeInTheDocument()
-    expect(screen.getByText('ESTACIÓN 2')).toBeInTheDocument()
-    expect(screen.getByText('ESTACIÓN 3')).toBeInTheDocument()
-    expect(screen.queryByText('ESTACIÓN 4')).not.toBeInTheDocument()
+    const station1 = screen.getByRole('button', {
+      name: /Estación 1: Regresa al presente, completada/i,
+    })
+    const station2 = screen.getByRole('button', {
+      name: /Estación 2: Observa tus pensamientos, activa/i,
+    })
+    const station3 = screen.getByRole('button', {
+      name: /Estación 3: Acción pequeña y consciente, pendiente/i,
+    })
 
-    expect(screen.getByText('Completada')).toBeInTheDocument()
-    expect(screen.getByText('Estación actual')).toBeInTheDocument()
+    expect(station1).toBeInTheDocument()
+    expect(station2).toBeInTheDocument()
+    expect(station3).toBeInTheDocument()
+
+    // La estación actual se marca como paso actual; la pendiente no se puede pulsar.
+    expect(station2).toHaveAttribute('aria-current', 'step')
+    expect(station3).toBeDisabled()
+
+    // Solo hay las estaciones del protocolo seleccionado.
+    expect(
+      screen.queryByRole('button', { name: /Estación 4/i }),
+    ).not.toBeInTheDocument()
+
+    // Texto de progreso: «Estación 2 de 4: Observa tus pensamientos».
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          /Estación 2 de 4: Observa tus pensamientos/.test(
+            element.textContent ?? '',
+          ),
+      ),
+    ).toBeInTheDocument()
   })
 
   it('permite regresar a una estación anterior si se proporciona onSelectStepIndex', () => {
@@ -43,7 +69,9 @@ describe('CALMA - Fase 5 Roadmap animado', () => {
       />,
     )
 
-    fireEvent.click(screen.getByText('Regresa al presente'))
+    fireEvent.click(
+      screen.getByRole('button', { name: /Estación 1: Regresa al presente/i }),
+    )
     expect(onSelect).toHaveBeenCalledWith(0)
   })
 })
