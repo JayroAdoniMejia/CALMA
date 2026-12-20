@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import type { Verse } from '../../data/verses'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
-import { SerenityIllustration } from '../animations/SerenityIllustration'
+import { ComfortScene } from '../animations/ComfortScene'
 
 interface VerseForYouCardProps {
   verse: Verse
@@ -36,7 +36,7 @@ export function VerseForYouCard({
           </h2>
         </div>
 
-        <SerenityIllustration />
+        <ComfortScene />
 
         <div className="space-y-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--bg)_65%,transparent)] px-5 py-4 text-center">
           <p className="font-display text-[1.35rem] font-semibold leading-snug text-ink">
