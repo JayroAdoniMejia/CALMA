@@ -2,6 +2,39 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
+function completeStationWithReassessment(
+  stationButtonName: RegExp,
+  stepCount: number,
+  nextScoreLabel: RegExp,
+) {
+  fireEvent.click(screen.getByRole('button', { name: stationButtonName }))
+
+  for (let i = 0; i < stepCount - 1; i += 1) {
+    fireEvent.click(screen.getByRole('button', { name: /siguiente paso/i }))
+  }
+
+  fireEvent.click(
+    screen.getByRole('button', { name: /completar ejercicio y evaluar/i }),
+  )
+
+  const postStepGroup = screen.getByRole('group', {
+    name: /nueva valoración subjetiva \(0 a 10\)/i,
+  })
+
+  const scoreButtons = screen.getAllByRole('radio', {
+    name: nextScoreLabel,
+  })
+
+  const targetScore = scoreButtons.find((btn) => postStepGroup.contains(btn))!
+  fireEvent.click(targetScore)
+
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /registrar valoración y ver recomendación/i,
+    }),
+  )
+}
+
 describe('CALMA - Flujo paso a paso por pantallas separadas', () => {
   it('recorre inicio, vista de ruta, ejercicio guiado, reevaluación y cierre con resumen', () => {
     render(<App />)
@@ -55,6 +88,61 @@ describe('CALMA - Flujo paso a paso por pantallas separadas', () => {
       }),
     )
 
+    expect(
+      screen.getByText(/has dedicado un momento a cuidarte/i),
+    ).toBeInTheDocument()
+  })
+
+  it('muestra «Un versículo para ti» tras completar dos estaciones y permite continuar o terminar por ahora', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('radio', { name: /nivel 6 de 10/i }))
+    fireEvent.click(screen.getByRole('button', { name: /comenzar mi recorrido/i }))
+
+    // Estación 1 completada (conteo 1 -> impar, no muestra versículo)
+    completeStationWithReassessment(/ir a: regresa al presente/i, 5, /nivel 5 de 10/i)
+    fireEvent.click(
+      screen.getByRole('button', { name: /continuar con el siguiente paso/i }),
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Un versículo para ti' }),
+    ).not.toBeInTheDocument()
+
+    // Estación 2 completada (conteo 2 -> par, muestra versículo al pulsar Seguir)
+    completeStationWithReassessment(/completar ejercicio y evaluar/i, 2, /nivel 4 de 10/i)
+    fireEvent.click(
+      screen.getByRole('button', { name: /continuar con el siguiente paso/i }),
+    )
+
+    const verseHeading = screen.getByRole('heading', {
+      name: 'Un versículo para ti',
+    })
+    expect(verseHeading).toBeInTheDocument()
+
+    // Continuar avanza a la siguiente estación
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(
+      screen.queryByRole('heading', { name: 'Un versículo para ti' }),
+    ).not.toBeInTheDocument()
+
+    // Completar estación 3 y 4 -> otro versículo distinto, luego «Terminar por ahora» va al resumen
+    completeStationWithReassessment(/completar ejercicio y evaluar/i, 2, /nivel 3 de 10/i)
+    fireEvent.click(
+      screen.getByRole('button', { name: /continuar con el siguiente paso/i }),
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Un versículo para ti' }),
+    ).not.toBeInTheDocument()
+
+    completeStationWithReassessment(/completar ejercicio y evaluar/i, 2, /nivel 2 de 10/i)
+    fireEvent.click(
+      screen.getByRole('button', { name: /continuar con el siguiente paso/i }),
+    )
+    expect(
+      screen.getByRole('heading', { name: 'Un versículo para ti' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar por ahora' }))
     expect(
       screen.getByText(/has dedicado un momento a cuidarte/i),
     ).toBeInTheDocument()

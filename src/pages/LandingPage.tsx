@@ -49,8 +49,7 @@ export function LandingPage({ onStartJourney }: LandingPageProps) {
       </CalmCard>
 
       <p className="text-center text-[0.85rem] leading-[1.55] text-[var(--mut)] px-2">
-        CALMA es una herramienta de autoayuda y no sustituye la atención médica ni psicológica. El botón «Ayuda» está siempre arriba.
-      </p>
+        CALMA es una herramienta de autoayuda   </p>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header'
 import { LandingPage } from './pages/LandingPage'
 import { RoadmapTimeline } from './components/roadmap/RoadmapTimeline'
 import { GuidedExerciseRunner } from './components/exercises/GuidedExerciseRunner'
+import { VerseForYouCard } from './components/exercises/VerseForYouCard'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
 import { resolveProtocolForScore } from './engine/recommendationEngine'
@@ -19,12 +20,14 @@ export function App() {
     currentStep,
     summary,
     optionalExercisesEnabled,
+    activeVerse,
     startWithScore,
     enableOptionalExercises,
     openReassessment,
     submitReassessment,
     chooseAlternative,
     goNextStep,
+    continueFromVerse,
     selectStation,
     finishEarly,
     resetSession,
@@ -35,7 +38,13 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [session.phase, session.currentStepIndex, showRoadmapScreen, zeroCheckOpen])
+  }, [
+    session.phase,
+    session.currentStepIndex,
+    showRoadmapScreen,
+    zeroCheckOpen,
+    activeVerse?.id,
+  ])
 
   const latestMeasurement =
     session.measurements.length > 0
@@ -52,7 +61,22 @@ export function App() {
     session.phase !== 'assessment' &&
     zeroGuard.shouldSkipExercises
 
-  const screenKey = `${session.phase}-${isZeroCheckActive ? 'zero' : showRoadmapScreen ? 'map' : 'main'}-${session.currentStepIndex}`
+  const isVerseActive =
+    activeVerse !== null &&
+    session.phase !== 'assessment' &&
+    session.phase !== 'completed' &&
+    !showRoadmapScreen &&
+    !isZeroCheckActive
+
+  const screenKey = `${session.phase}-${
+    isZeroCheckActive
+      ? 'zero'
+      : showRoadmapScreen
+        ? 'map'
+        : isVerseActive
+          ? `verse-${activeVerse.id}`
+          : 'main'
+  }-${session.currentStepIndex}`
 
   return (
     <MotionConfig reducedMotion="user">
@@ -160,6 +184,16 @@ export function App() {
                     </button>
                   </div>
                 </div>
+              ) : isVerseActive && activeVerse ? (
+                <VerseForYouCard
+                  verse={activeVerse}
+                  onContinue={continueFromVerse}
+                  onFinishEarly={() => {
+                    setZeroCheckOpen(false)
+                    setShowRoadmapScreen(false)
+                    finishEarly()
+                  }}
+                />
               ) : session.phase === 'active-step' && currentStep && !zeroGuard.shouldSkipExercises ? (
                 <GuidedExerciseRunner
                   exerciseKey={currentStep.exerciseKey}

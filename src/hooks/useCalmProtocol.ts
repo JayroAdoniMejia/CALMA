@@ -13,6 +13,8 @@ import {
   type ProtocolSessionOptions,
 } from '../engine/protocolEngine'
 import { computeSessionSummary } from '../engine/progressCalculator'
+import { pickVerse, shouldShowVerse } from '../engine/verseEngine'
+import type { Verse } from '../data/verses'
 import type { AnxietyScore, CalmSessionState, ExerciseKey } from '../types/anxiety'
 
 const NEXT_STEP_LABEL = 'Encuentra tu siguiente paso'
@@ -58,6 +60,16 @@ function getOptionalElapsedSeconds(metrics: unknown): number | null {
   return null
 }
 
+function getLastDelta(session: CalmSessionState): number | null {
+  if (session.measurements.length < 2) {
+    if (session.lastDecision?.trend === 'increased') return 1
+    return null
+  }
+  const prev = session.measurements[session.measurements.length - 2].score
+  const curr = session.measurements[session.measurements.length - 1].score
+  return curr - prev
+}
+
 export function useCalmProtocol() {
   const [session, setSession] = useState<CalmSessionState>(() =>
     createInitialSessionState(),
@@ -69,6 +81,10 @@ export function useCalmProtocol() {
   const [completedExercisesLog, setCompletedExercisesLog] = useState<string[]>([])
   const [stepTitlesById, setStepTitlesById] = useState<Record<string, string>>({})
   const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now())
+
+  // Estado en memoria para «Un versículo para ti» (sin localStorage ni red)
+  const [seenVerseIds, setSeenVerseIds] = useState<string[]>([])
+  const [activeVerse, setActiveVerse] = useState<Verse | null>(null)
 
   useEffect(() => {
     const parsedStart = parseTimestampMs(session.startedAt)
@@ -169,6 +185,8 @@ export function useCalmProtocol() {
       setNowTickMs(startedNow)
       setCompletedExercisesLog([])
       setStepTitlesById({})
+      setSeenVerseIds([])
+      setActiveVerse(null)
       setSession(
         startProtocolSession(score, new Date(startedNow).toISOString(), {
           allowOptionalWhenZero: allowOptional,
@@ -190,6 +208,7 @@ export function useCalmProtocol() {
   }, [])
 
   const openReassessment = useCallback(() => {
+    setActiveVerse(null)
     setSession((prev) => {
       const active = prev.steps[prev.currentStepIndex]
       if (active) {
@@ -214,24 +233,65 @@ export function useCalmProtocol() {
   )
 
   const chooseAlternative = useCallback((exerciseKey: ExerciseKey) => {
+    setActiveVerse(null)
     setSession((prev) => applyAlternativeTechnique(prev, exerciseKey))
   }, [])
 
   const goNextStep = useCallback(() => {
     setNowTickMs(Date.now())
-    setSession((prev) => advanceToNextStep(prev))
+    const hasNext = session.currentStepIndex + 1 < session.steps.length
+    const completedCount = session.completedStepIds.length
+    const lastDelta = getLastDelta(session)
+
+    if (
+      shouldShowVerse({
+        completedCount,
+        hasNext,
+        lastDelta,
+        action: 'continue',
+      })
+    ) {
+      const { verse, nextSeenIds } = pickVerse(seenVerseIds)
+      setSeenVerseIds(nextSeenIds)
+      setActiveVerse(verse)
+      return
+    }
+
+    setActiveVerse(null)
+    setSession((prev) => {
+      const next = advanceToNextStep(prev)
+      if (next === prev && prev.phase === 'post-step-reassessment') {
+        return finishSessionEarly(prev)
+      }
+      return next
+    })
+  }, [session, seenVerseIds])
+
+  const continueFromVerse = useCallback(() => {
+    setNowTickMs(Date.now())
+    setActiveVerse(null)
+    setSession((prev) => {
+      const next = advanceToNextStep(prev)
+      if (next === prev && prev.phase === 'post-step-reassessment') {
+        return finishSessionEarly(prev)
+      }
+      return next
+    })
   }, [])
 
   const skipStep = useCallback(() => {
+    setActiveVerse(null)
     setSession((prev) => skipCurrentStep(prev))
   }, [])
 
   const selectStation = useCallback((index: number) => {
+    setActiveVerse(null)
     setSession((prev) => jumpToStep(prev, index))
   }, [])
 
   const finishEarly = useCallback(() => {
     setNowTickMs(Date.now())
+    setActiveVerse(null)
     setSession((prev) => finishSessionEarly(prev))
   }, [])
 
@@ -240,6 +300,8 @@ export function useCalmProtocol() {
     setOptionalExercisesEnabled(false)
     setCompletedExercisesLog([])
     setStepTitlesById({})
+    setSeenVerseIds([])
+    setActiveVerse(null)
     setNowTickMs(Date.now())
     setSession(createInitialSessionState())
   }, [])
@@ -250,12 +312,15 @@ export function useCalmProtocol() {
     currentStep,
     summary,
     optionalExercisesEnabled,
+    activeVerse,
+    seenVerseIds,
     startWithScore,
     enableOptionalExercises,
     openReassessment,
     submitReassessment,
     chooseAlternative,
     goNextStep,
+    continueFromVerse,
     skipStep,
     selectStation,
     finishEarly,
