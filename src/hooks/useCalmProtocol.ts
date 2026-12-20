@@ -81,6 +81,23 @@ function shuffleSteps<T>(items: readonly T[], rng: () => number = Math.random): 
   return copy
 }
 
+function shuffleWithoutImmediateRepeat<T extends { id: string }>(
+  items: readonly T[],
+  previousOrderIds: readonly string[],
+): T[] {
+  if (items.length <= 1) return [...items]
+  const prevKey = previousOrderIds.join('|')
+  let candidate = shuffleSteps(items)
+  let attempts = 0
+
+  while (attempts < 5 && candidate.map((s) => s.id).join('|') === prevKey) {
+    candidate = shuffleSteps(items)
+    attempts += 1
+  }
+
+  return candidate
+}
+
 export function useCalmProtocol() {
   const [session, setSession] = useState<CalmSessionState>(() =>
     createInitialSessionState(),
@@ -88,6 +105,7 @@ export function useCalmProtocol() {
 
   // Respaldo exclusivo en memoria de sesión (sin localStorage ni red)
   const sessionStartMsRef = useRef<number | null>(null)
+  const lastOrderRef = useRef<string[]>([])
   const [optionalExercisesEnabled, setOptionalExercisesEnabled] = useState<boolean>(false)
   const [completedExercisesLog, setCompletedExercisesLog] = useState<string[]>([])
   const [stepTitlesById, setStepTitlesById] = useState<Record<string, string>>({})
@@ -207,11 +225,20 @@ export function useCalmProtocol() {
         },
       )
 
-      const shuffledSession: CalmSessionState =
+      const shuffledSteps =
         initialSession.steps.length > 1
+          ? shuffleWithoutImmediateRepeat(initialSession.steps, lastOrderRef.current)
+          : initialSession.steps
+
+      if (shuffledSteps.length > 1) {
+        lastOrderRef.current = shuffledSteps.map((s) => s.id)
+      }
+
+      const shuffledSession: CalmSessionState =
+        shuffledSteps.length > 1
           ? {
               ...initialSession,
-              steps: shuffleSteps(initialSession.steps),
+              steps: shuffledSteps,
               currentStepIndex: 0,
             }
           : initialSession
@@ -229,13 +256,19 @@ export function useCalmProtocol() {
         const optionalSession = startProtocolSession(0, startIso, {
           allowOptionalWhenZero: true,
         })
-        return optionalSession.steps.length > 1
-          ? {
-              ...optionalSession,
-              steps: shuffleSteps(optionalSession.steps),
-              currentStepIndex: 0,
-            }
-          : optionalSession
+        if (optionalSession.steps.length > 1) {
+          const shuffledSteps = shuffleWithoutImmediateRepeat(
+            optionalSession.steps,
+            lastOrderRef.current,
+          )
+          lastOrderRef.current = shuffledSteps.map((s) => s.id)
+          return {
+            ...optionalSession,
+            steps: shuffledSteps,
+            currentStepIndex: 0,
+          }
+        }
+        return optionalSession
       }
       return prev
     })

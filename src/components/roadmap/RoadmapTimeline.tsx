@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { Check, Sparkles } from 'lucide-react'
+import { Check, Flag } from 'lucide-react'
 import { PinkTulipsScene } from '../animations/PinkTulipsScene'
 
 interface RoadmapTimelineProps {
@@ -144,7 +144,7 @@ export function RoadmapTimeline({
                 : 'border-line bg-cl text-mut opacity-75',
             ].join(' ')}
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Flag className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
       </div>
