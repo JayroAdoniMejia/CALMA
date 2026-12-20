@@ -7,6 +7,7 @@ import { GuidedExerciseRunner } from './components/exercises/GuidedExerciseRunne
 import { VerseForYouCard } from './components/exercises/VerseForYouCard'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
+import { SplashScreen } from './components/shared/SplashScreen'
 import { resolveProtocolForScore } from './engine/recommendationEngine'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
 
@@ -33,12 +34,15 @@ export function App() {
     resetSession,
   } = useCalmProtocol()
 
+  const [showSplash, setShowSplash] = useState(true)
   const [showRoadmapScreen, setShowRoadmapScreen] = useState(false)
   const [zeroCheckOpen, setZeroCheckOpen] = useState(false)
 
   useEffect(() => {
+    if (showSplash) return
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [
+    showSplash,
     session.phase,
     session.currentStepIndex,
     showRoadmapScreen,
@@ -81,6 +85,15 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh flex flex-col">
+        <AnimatePresence>
+          {showSplash && (
+            <SplashScreen
+              key="splash"
+              onFinish={() => setShowSplash(false)}
+            />
+          )}
+        </AnimatePresence>
+
         <Header />
 
         <main className="mx-auto w-full max-w-180 flex-1 px-4 py-4">
