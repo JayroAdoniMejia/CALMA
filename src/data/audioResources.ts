@@ -1,0 +1,178 @@
+export type AudioCategory = 'predicas' | 'adoraciones'
+
+export interface AudioResource {
+  id: string
+  videoId: string
+  category: AudioCategory
+  title: string
+  speakerOrArtist: string
+  durationLabel: string
+  focusTag: string
+  url: string
+}
+
+export const AUDIO_RESOURCES: AudioResource[] = [
+  // Prédicas (8)
+  {
+    id: 'pred-1',
+    videoId: 'PpoVxkn1aAM',
+    category: 'predicas',
+    title: 'Dante Gebel #528 | Ansiedad',
+    speakerOrArtist: 'Dante Gebel',
+    durationLabel: '28 min',
+    focusTag: 'Paz y enfoque',
+    url: 'https://www.youtube.com/watch?v=PpoVxkn1aAM',
+  },
+  {
+    id: 'pred-2',
+    videoId: 'pyLyf1fDZbI',
+    category: 'predicas',
+    title: '¿Cómo vencer la ansiedad?',
+    speakerOrArtist: 'Juan Carlos Harrigan',
+    durationLabel: '45 min',
+    focusTag: 'Fe y descanso',
+    url: 'https://www.youtube.com/watch?v=pyLyf1fDZbI',
+  },
+  {
+    id: 'pred-3',
+    videoId: 'I6fv61xnvCI',
+    category: 'predicas',
+    title: 'Ansiedad y depresión',
+    speakerOrArtist: 'Juan David Arango',
+    durationLabel: '46 min',
+    focusTag: 'Acompañamiento',
+    url: 'https://www.youtube.com/watch?v=I6fv61xnvCI',
+  },
+  {
+    id: 'pred-4',
+    videoId: 'z6__VfjJ_XY',
+    category: 'predicas',
+    title: 'Paz Mental',
+    speakerOrArtist: 'Andrés Spyker',
+    durationLabel: '33 min',
+    focusTag: 'Salud mental',
+    url: 'https://www.youtube.com/watch?v=z6__VfjJ_XY',
+  },
+  {
+    id: 'pred-5',
+    videoId: 'aZLaN8r9z_o',
+    category: 'predicas',
+    title: 'Cómo ser libres de la ansiedad',
+    speakerOrArtist: 'Juan Pablo Lerman',
+    durationLabel: '37 min',
+    focusTag: 'Presente y fe',
+    url: 'https://www.youtube.com/watch?v=aZLaN8r9z_o',
+  },
+  {
+    id: 'pred-6',
+    videoId: 'LUFLO3ewzXc',
+    category: 'predicas',
+    title: 'Paz mental en la tormenta',
+    speakerOrArtist: 'Itiel Arroyo',
+    durationLabel: '47 min',
+    focusTag: 'Reposo',
+    url: 'https://www.youtube.com/watch?v=LUFLO3ewzXc',
+  },
+  {
+    id: 'pred-7',
+    videoId: 'CSYC11aq9gs',
+    category: 'predicas',
+    title: 'Vence la ansiedad, el enojo y renueva tu mente',
+    speakerOrArtist: 'Danilo Montero',
+    durationLabel: '1 h 47 min',
+    focusTag: 'Mente renovada',
+    url: 'https://www.youtube.com/watch?v=CSYC11aq9gs',
+  },
+  {
+    id: 'pred-8',
+    videoId: 'rrCITmgECcg',
+    category: 'predicas',
+    title: 'Cómo manejar la ansiedad',
+    speakerOrArtist: 'Dr. Charles Stanley',
+    durationLabel: '23 min',
+    focusTag: 'Confianza',
+    url: 'https://www.youtube.com/watch?v=rrCITmgECcg',
+  },
+
+  // Adoraciones (8)
+  {
+    id: 'ado-1',
+    videoId: '4rh2fh7NrAg',
+    category: 'adoraciones',
+    title: 'Todo Va Estar Bien',
+    speakerOrArtist: 'Barak',
+    durationLabel: '5 min',
+    focusTag: 'Esperanza',
+    url: 'https://www.youtube.com/watch?v=4rh2fh7NrAg',
+  },
+  {
+    id: 'ado-2',
+    videoId: 'qolB1TmFCT4',
+    category: 'adoraciones',
+    title: 'En totalidad a ti',
+    speakerOrArtist: 'Vino Nuevo',
+    durationLabel: '6 min',
+    focusTag: 'Entrega',
+    url: 'https://www.youtube.com/watch?v=qolB1TmFCT4',
+  },
+  {
+    id: 'ado-3',
+    videoId: 'rw_eJ5w8y04',
+    category: 'adoraciones',
+    title: 'El borde de su manto',
+    speakerOrArtist: 'Juan Carlos Alvarado',
+    durationLabel: '9 min',
+    focusTag: 'Clamor',
+    url: 'https://www.youtube.com/watch?v=rw_eJ5w8y04',
+  },
+  {
+    id: 'ado-4',
+    videoId: 'UadoAdMZDxk',
+    category: 'adoraciones',
+    title: 'Tal Como Soy',
+    speakerOrArtist: 'Jesús Adrián Romero',
+    durationLabel: '5 min',
+    focusTag: 'Calma',
+    url: 'https://www.youtube.com/watch?v=UadoAdMZDxk',
+  },
+  {
+    id: 'ado-5',
+    videoId: 'tkg9zR7il0o',
+    category: 'adoraciones',
+    title: 'Calma Mi Ansiedad',
+    speakerOrArtist: 'Cinco Minutos con Dios',
+    durationLabel: '7 min',
+    focusTag: 'Consuelo',
+    url: 'https://www.youtube.com/watch?v=tkg9zR7il0o',
+  },
+  {
+    id: 'ado-6',
+    videoId: '0D4MzFd-NOY',
+    category: 'adoraciones',
+    title: 'Salmos cantados para aliviar la ansiedad',
+    speakerOrArtist: 'Cantos de Gracia',
+    durationLabel: '23 min',
+    focusTag: 'Descanso',
+    url: 'https://www.youtube.com/watch?v=0D4MzFd-NOY',
+  },
+  {
+    id: 'ado-7',
+    videoId: 'es5gyCkHjOU',
+    category: 'adoraciones',
+    title: 'Canciones para la ansiedad',
+    speakerOrArtist: 'Trono de Gracia',
+    durationLabel: '20 min',
+    focusTag: 'Noche tranquila',
+    url: 'https://www.youtube.com/watch?v=es5gyCkHjOU',
+  },
+  {
+    id: 'ado-8',
+    videoId: 'O3K9hrhbpdE',
+    category: 'adoraciones',
+    title: 'CALMA · Salmos cantados para el estrés',
+    speakerOrArtist: 'Cantos de Gracia',
+    durationLabel: '20 min',
+    focusTag: 'Serenidad',
+    url: 'https://www.youtube.com/watch?v=O3K9hrhbpdE',
+  },
+]

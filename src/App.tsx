@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Header } from './components/layout/Header'
 import { LandingPage } from './pages/LandingPage'
@@ -7,6 +7,7 @@ import { GuidedExerciseRunner } from './components/exercises/GuidedExerciseRunne
 import { VerseForYouCard } from './components/exercises/VerseForYouCard'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
+import { AudioResourcesSection } from './components/shared/AudioResourcesSection'
 import { SplashScreen } from './components/shared/SplashScreen'
 import { resolveProtocolForScore } from './engine/recommendationEngine'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
@@ -37,6 +38,15 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true)
   const [showRoadmapScreen, setShowRoadmapScreen] = useState(false)
   const [zeroCheckOpen, setZeroCheckOpen] = useState(false)
+  const [showAudioResources, setShowAudioResources] = useState(false)
+  const audioSectionRef = useRef<HTMLDivElement | null>(null)
+
+  const handleOpenAudioResources = () => {
+    setShowAudioResources(true)
+    requestAnimationFrame(() => {
+      audioSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
 
   useEffect(() => {
     if (showSplash) return
@@ -71,6 +81,8 @@ export function App() {
     session.phase !== 'completed' &&
     !showRoadmapScreen &&
     !isZeroCheckActive
+
+  const isSessionCompleted = session.phase === 'completed'
 
   const screenKey = `${session.phase}-${
     isZeroCheckActive
@@ -115,6 +127,8 @@ export function App() {
                       allowOptionalWhenZero: resolution.isOptionalMode,
                     })
 
+                    setShowAudioResources(false)
+
                     if (resolution.shouldSkipExercises) {
                       setShowRoadmapScreen(false)
                       setZeroCheckOpen(true)
@@ -158,18 +172,20 @@ export function App() {
                     </button>
                   </div>
                 </section>
-              ) : session.phase === 'completed' ? (
+              ) : isSessionCompleted ? (
                 <SessionSummary
                   summary={summary}
                   measurements={session.measurements}
                   onStartNewAssessment={() => {
                     setZeroCheckOpen(false)
                     setShowRoadmapScreen(false)
+                    setShowAudioResources(false)
                     resetSession()
                   }}
                   onReturnHome={() => {
                     setZeroCheckOpen(false)
                     setShowRoadmapScreen(false)
+                    setShowAudioResources(false)
                     resetSession()
                   }}
                 />
@@ -206,6 +222,7 @@ export function App() {
                     setShowRoadmapScreen(false)
                     finishEarly()
                   }}
+                  onOpenAudioResources={handleOpenAudioResources}
                 />
               ) : session.phase === 'active-step' && currentStep && !zeroGuard.shouldSkipExercises ? (
                 <GuidedExerciseRunner
@@ -233,6 +250,12 @@ export function App() {
               ) : null}
             </motion.div>
           </AnimatePresence>
+
+          {(isSessionCompleted || showAudioResources) && (
+            <div ref={audioSectionRef} className="mt-6">
+              <AudioResourcesSection />
+            </div>
+          )}
         </main>
 
         <footer className="mx-auto w-full max-w-180 px-4 py-6 text-center text-[0.82rem] leading-[1.55] text-mut">

@@ -8,12 +8,14 @@ interface VerseForYouCardProps {
   verse: Verse
   onContinue: () => void
   onFinishEarly: () => void
+  onOpenAudioResources?: () => void
 }
 
 export function VerseForYouCard({
   verse,
   onContinue,
   onFinishEarly,
+  onOpenAudioResources,
 }: VerseForYouCardProps) {
   const prefersReducedMotion = useReducedMotion()
 
@@ -46,6 +48,18 @@ export function VerseForYouCard({
             {verse.idea}
           </p>
         </div>
+
+        {onOpenAudioResources && (
+          <div className="flex justify-center">
+            <CalmButton
+              variant="primary"
+              onClick={onOpenAudioResources}
+              className="w-full sm:w-auto justify-center"
+            >
+              Escuchar prédicas o adoraciones
+            </CalmButton>
+          </div>
+        )}
 
         <div className="space-y-1.5 text-[0.82rem] leading-[1.55] text-mut">
           <p>
