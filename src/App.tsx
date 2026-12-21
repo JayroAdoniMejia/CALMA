@@ -8,6 +8,7 @@ import { VerseForYouCard } from './components/exercises/VerseForYouCard'
 import { PostStepReassessment } from './components/assessment/PostStepReassessment'
 import { SessionSummary } from './components/session/SessionSummary'
 import { AudioResourcesSection } from './components/shared/AudioResourcesSection'
+import { InstallPrompt } from './components/shared/InstallPrompt'
 import { SplashScreen } from './components/shared/SplashScreen'
 import { resolveProtocolForScore } from './engine/recommendationEngine'
 import { useCalmProtocol } from './hooks/useCalmProtocol'
@@ -107,6 +108,10 @@ export function App() {
         </AnimatePresence>
 
         <Header />
+
+        {/* Aviso para instalar CALMA: solo tras la pantalla de carga y en el inicio.
+            Queda siempre montado para no perder el evento de instalación del navegador. */}
+        <InstallPrompt enabled={!showSplash && session.phase === 'assessment'} />
 
         <main className="mx-auto w-full max-w-180 flex-1 px-4 py-4">
           <AnimatePresence mode="wait">
