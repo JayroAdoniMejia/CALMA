@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Check, Flag } from 'lucide-react'
 import { PinkTulipsScene } from '../animations/PinkTulipsScene'
@@ -23,9 +24,12 @@ export function RoadmapTimeline({
   currentStepIndex,
   completedStepIds,
   skippedStepIds,
+  protocolTitle,
+  protocolObjective,
   onSelectStepIndex,
 }: RoadmapTimelineProps) {
   const prefersReducedMotion = useReducedMotion()
+  const headingId = useId()
   const totalStations = steps.length + 1
   const completedCount = completedStepIds.length
   const progressRatio = totalStations > 0 ? Math.min(1, completedCount / totalStations) : 0
@@ -58,8 +62,14 @@ export function RoadmapTimeline({
   return (
     <section
       aria-label="Progreso del recorrido"
+      aria-labelledby={headingId}
       className="space-y-4 py-1"
     >
+      <div className="sr-only">
+        <h2 id={headingId}>{protocolTitle}</h2>
+        <p>{protocolObjective}</p>
+      </div>
+
       <div className="relative mx-auto max-w-160 px-4.75">
         <div
           aria-hidden="true"

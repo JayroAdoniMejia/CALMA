@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnxietyScale } from './AnxietyScale'
 import { CalmCard } from '../shared/CalmCard'
 import { CalmButton } from '../shared/CalmButton'
@@ -17,6 +17,7 @@ interface PostStepReassessmentProps {
   } | null
   hasMoreSteps: boolean
   allowOptionalExercises?: boolean
+  resetKey?: string | number
   onSubmitScore: (score: AnxietyScore) => void
   onChooseAlternative: () => void
   onContinueNextStep: () => void
@@ -30,6 +31,7 @@ export function PostStepReassessment({
   decision,
   hasMoreSteps,
   allowOptionalExercises = false,
+  resetKey,
   onSubmitScore,
   onContinueNextStep,
   onEnableOptionalExercises,
@@ -38,13 +40,27 @@ export function PostStepReassessment({
   const previousScore = latestMeasurement?.score ?? currentScore
   const [selectedScore, setSelectedScore] = useState<AnxietyScore>(previousScore)
   const [submitted, setSubmitted] = useState(false)
+  const [submittedScore, setSubmittedScore] = useState<AnxietyScore | null>(null)
+  const baselineScoreRef = useRef<AnxietyScore>(previousScore)
 
   useEffect(() => {
-    setSelectedScore(previousScore)
     setSubmitted(false)
-  }, [previousScore])
+    setSubmittedScore(null)
+    baselineScoreRef.current = previousScore
+    setSelectedScore(previousScore)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey])
+
+  useEffect(() => {
+    if (!submitted) {
+      baselineScoreRef.current = previousScore
+      setSelectedScore(previousScore)
+    }
+  }, [previousScore, submitted])
 
   const handleRegister = () => {
+    baselineScoreRef.current = previousScore
+    setSubmittedScore(selectedScore)
     onSubmitScore(selectedScore)
     setSubmitted(true)
   }
@@ -80,16 +96,19 @@ export function PostStepReassessment({
     )
   }
 
-  const zeroResolution = resolveProtocolForScore(selectedScore, {
+  const baselineScore = baselineScoreRef.current
+  const effectiveScore = submittedScore ?? selectedScore
+
+  const zeroResolution = resolveProtocolForScore(effectiveScore, {
     allowOptionalWhenZero: allowOptionalExercises,
   })
   const isZeroAnxiety = zeroResolution.reason === 'zero-anxiety'
 
-  const diff = previousScore - selectedScore
+  const diff = baselineScore - effectiveScore
   const canContinue = hasMoreSteps && (decision?.hasNextStep ?? true)
   const showHelpNotice =
     !isZeroAnxiety &&
-    (selectedScore >= 8 || diff < 0 || Boolean(decision?.shouldShowHelpNote))
+    (effectiveScore >= 8 || diff < 0 || Boolean(decision?.shouldShowHelpNote))
 
   const defaultMessage = (() => {
     if (isZeroAnxiety) {
@@ -125,7 +144,7 @@ export function PostStepReassessment({
   return (
     <CalmCard className="space-y-5">
       <p className="text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-mut">
-        {previousScore}/10 → {selectedScore}/10
+        {baselineScore}/10 → {effectiveScore}/10
       </p>
 
       <h2 className="font-display text-[1.35rem] font-semibold leading-[1.3] text-ink">
@@ -166,9 +185,12 @@ export function PostStepReassessment({
       ) : null}
 
       {showHelpNotice ? (
-        <p className="text-[0.9rem] text-mut">
+        <aside
+          aria-label="Recursos de apoyo y orientación"
+          className="rounded-2xl border border-line bg-[color-mix(in_srgb,var(--bg)_65%,transparent)] p-3.5 text-[0.9rem] text-mut"
+        >
           Si lo necesitas, hay ayuda humana disponible en el botón «Ayuda».
-        </p>
+        </aside>
       ) : null}
     </CalmCard>
   )
