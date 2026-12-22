@@ -61,7 +61,7 @@ export function HelpDialog({ open, onClose, returnFocusTo }: HelpDialogProps) {
         </p>
 
         <div className="rounded-[20px] border border-dashed border-line bg-(--bg)/70 p-4 text-[0.92rem] leading-[1.55] text-mut">
-          Emergencias en Honduras: <span className="font-semibold text-ink">911</span>. Si prefieres, aquí también puedes anotar un contacto de apoyo o línea local verificada antes de guardar tu copia.
+          Emergencias en Honduras: <span className="font-semibold text-ink">911</span>.para apoyo emocional llama a la Línea de la Esperanza al 150, a la Cruz Roja al 195 o a los Bomberos al 198.
         </div>
 
         <p className="text-[0.95rem] leading-[1.6] text-ink">
